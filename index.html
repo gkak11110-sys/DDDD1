@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Semi AI Trader" />
+  <meta name="theme-color" content="#050b18" />
+  <title>Semi &amp; AI Trader — 국장·미장 반도체·AI·메모리 전 종목 일별·월별 AI 주가 예측 시스템</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #060d1b;
+      color: #e2e8f0;
+    }
+    .neon-panel {
+      background: radial-gradient(120% 100% at 50% 0%, #0b2242 0%, #050d1e 65%, #030712 100%);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(125, 211, 252, 0.12);
+    }
+    .cyan-glow-badge {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.55), inset 0 0 0 1.5px rgba(165, 243, 252, 0.85);
+    }
+    .emerald-glow-badge {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.42), inset 0 0 0 1px rgba(167, 243, 208, 0.65);
+    }
+    .light-chart-panel {
+      background: #ffffff;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.18);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #082f49;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+      cursor: pointer;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b1324;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1e3a5f;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-cyan-400/40 bg-slate-900/95 px-4 py-2.5 text-sm font-medium text-cyan-100 shadow-2xl backdrop-blur">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-cyan-400"></i>
+    <span id="toast-msg">완료되었습니다.</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#050b18]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1460px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/25">
+          <i data-lucide="cpu" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg">SEMI &amp; AI TRADER</h1>
+            <span class="rounded-full border border-cyan-400/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300">국장 16 · 미장 21 (총 37종목)</span>
+            <span id="live-updated-badge" class="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">자동갱신: 2026-12-18 기준</span>
+          </div>
+          <p class="text-[11px] text-slate-400">반도체 · AI 빅테크(Gemini·GPT·Claude·Llama) · 램/메모리 전 종목 일별·월별 AI 예측 시스템</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-krw-toggle" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">
+          <i data-lucide="arrow-left-right" class="h-3.5 w-3.5 text-cyan-400"></i>
+          <span id="krw-toggle-label">미장: USD ($)</span>
+        </button>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200">
+          <i data-lucide="upload" class="h-3.5 w-3.5 text-emerald-400"></i>
+          <span>CSV 종목 추가</span>
+          <input id="csv-file-input" type="file" accept=".csv" class="hidden" />
+        </label>
+        <button id="btn-open-python" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-400">
+          <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
+          <span>Python 자동화 코드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1460px] space-y-4 px-4 py-4">
+
+    <!-- Dedicated Market Separation Switcher (국장 vs 미장 분리 보드) -->
+    <section class="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+      <button id="board-kr" data-board="KR" type="button" class="board-btn flex items-center justify-between rounded-2xl border p-3.5 text-left transition">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20 text-lg font-extrabold text-rose-300">KR</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold text-white">국장 전용 보드 (KRX·코스닥)</span>
+              <span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">16종목</span>
+            </div>
+            <div class="mt-0.5 text-[11px] text-slate-400">SK하이닉스·삼성전자·NAVER·카카오·한미반도체·제주반도체 등</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="h-4 w-4 text-slate-500"></i>
+      </button>
+
+      <button id="board-us" data-board="US" type="button" class="board-btn flex items-center justify-between rounded-2xl border p-3.5 text-left transition">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-lg font-extrabold text-sky-300">US</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold text-white">미장 전용 보드 (NASDAQ·NYSE)</span>
+              <span class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">21종목</span>
+            </div>
+            <div class="mt-0.5 text-[11px] text-slate-400">NVDA·GOOGL(Gemini)·MSFT(GPT)·AMZN(Claude)·MU·WDC·PLTR 등</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="h-4 w-4 text-slate-500"></i>
+      </button>
+
+      <button id="board-all" data-board="ALL" type="button" class="board-btn flex items-center justify-between rounded-2xl border p-3.5 text-left transition">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/20 text-lg font-extrabold text-cyan-300">ALL</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold text-white">국장·미장 통합 비교</span>
+              <span class="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">37종목</span>
+            </div>
+            <div class="mt-0.5 text-[11px] text-slate-400">글로벌 반도체 · AI · 메모리 전체 밸류체인 동시 랭킹</div>
+          </div>
+        </div>
+        <i data-lucide="globe" class="h-4 w-4 text-slate-500"></i>
+      </button>
+    </section>
+
+    <!-- Global Control, Timeframe (일별/월별) & Mode Strip -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Mode Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl border border-slate-700/80 bg-slate-950 p-1">
+            <button id="mode-forecast" type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">미래 예측 (최신 기준)</button>
+            <button id="mode-backtest" type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">백테스트 검증 ("실제로 어떻게 됐을까?")</button>
+          </div>
+
+          <button id="btn-tv-preset" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+            <span>방송 사례 재현 (SK하이닉스 9/18→10/12)</span>
+          </button>
+        </div>
+
+        <!-- Daily vs Monthly + Model + Horizon -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Daily / Monthly Toggle -->
+          <div class="inline-flex rounded-lg border border-cyan-500/40 bg-slate-950 p-1">
+            <button id="tf-daily" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">일별 예측</button>
+            <button id="tf-monthly" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">월별 예측</button>
+          </div>
+
+          <!-- Daily Horizons -->
+          <div id="daily-horizon-group" class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 p-1">
+            <button data-horizon="5" type="button" class="horizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">5일</button>
+            <button data-horizon="10" type="button" class="horizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">10일</button>
+            <button data-horizon="12" type="button" class="horizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">12일</button>
+            <button data-horizon="20" type="button" class="horizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">20일</button>
+            <button data-horizon="30" type="button" class="horizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">30일</button>
+          </div>
+
+          <!-- Monthly Horizons -->
+          <div id="monthly-horizon-group" class="hidden items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 p-1">
+            <button data-mhorizon="1" type="button" class="mhorizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">1개월</button>
+            <button data-mhorizon="3" type="button" class="mhorizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">3개월</button>
+            <button data-mhorizon="6" type="button" class="mhorizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">6개월</button>
+            <button data-mhorizon="12" type="button" class="mhorizon-btn rounded-md px-2.5 py-1 text-xs font-bold transition">12개월</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-medium text-slate-400">모델</span>
+            <select id="model-select" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-cyan-200 focus:border-cyan-400 focus:outline-none">
+              <option value="ensemble">앙상블 (EMA+모멘텀+회귀)</option>
+              <option value="prophet">추세+주기성 (Prophet형)</option>
+              <option value="ar">자기회귀+변동성 (AR-GARCH형)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backtest Cutoff Slider Row (shown in backtest mode) -->
+      <div id="backtest-bar" class="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-3">
+        <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300">
+          <i data-lucide="history" class="h-4 w-4"></i>
+          <span>백테스트 예측 기준일</span>
+          <span id="cutoff-date-badge" class="rounded-md bg-cyan-500/20 px-2 py-0.5 font-mono text-cyan-200">2026-09-18</span>
+          <span class="text-slate-400">→ 검증 목표일</span>
+          <span id="target-date-badge" class="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-emerald-200">2026-10-12</span>
+        </div>
+        <div class="flex min-w-[200px] flex-1 items-center gap-2">
+          <input id="cutoff-slider" type="range" min="0" max="45" value="0" class="w-full" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Market & Sector Summary KPI Row -->
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div id="kpi-card-kr" class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 transition">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>국장 평균 예측</span>
+          <span id="kpi-kr-count" class="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">KRX 16종목</span>
+        </div>
+        <div id="kpi-kr-avg" class="mt-1.5 text-xl font-extrabold tracking-tight text-white">0.00%</div>
+        <div id="kpi-kr-sub" class="mt-0.5 text-[11px] text-slate-400">상승 0 · 하락 0</div>
+      </div>
+      <div id="kpi-card-us" class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 transition">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>미장 평균 예측</span>
+          <span id="kpi-us-count" class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">US 21종목</span>
+        </div>
+        <div id="kpi-us-avg" class="mt-1.5 text-xl font-extrabold tracking-tight text-white">0.00%</div>
+        <div id="kpi-us-sub" class="mt-0.5 text-[11px] text-slate-400">상승 0 · 하락 0</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="kpi-top-label">현재 시장 AI 최선호 예측</span>
+          <i data-lucide="trending-up" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <div id="kpi-top-stock" class="mt-1.5 truncate text-xl font-extrabold tracking-tight text-emerald-400">-</div>
+        <div id="kpi-top-sub" class="mt-0.5 text-[11px] text-slate-400">섹터 기준</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="kpi-acc-label">모델 정밀도 · 환율</span>
+          <i data-lucide="target" class="h-4 w-4 text-cyan-400"></i>
+        </div>
+        <div id="kpi-acc-val" class="mt-1.5 text-xl font-extrabold tracking-tight text-cyan-300">-</div>
+        <div id="kpi-acc-sub" class="mt-0.5 text-[11px] text-slate-400">환율 ₩1,343.48 / USD</div>
+      </div>
+    </section>
+
+    <!-- Main 12-Column Workspace -->
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-12">
+
+      <!-- Left Column (7 cols): Signature Dual Charts + Daily/Monthly Forecast Schedule + Sliders -->
+      <div class="space-y-4 xl:col-span-7">
+
+        <!-- Selected Stock Header Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span id="sel-market-badge" class="rounded-lg bg-rose-500/20 px-2 py-1 text-xs font-extrabold text-rose-300">KRX</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="sel-name" class="text-lg font-extrabold text-white">SK하이닉스</h2>
+                <span id="sel-symbol" class="font-mono text-xs text-slate-400">000660</span>
+                <span id="sel-chain" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300">램·메모리</span>
+              </div>
+              <div id="sel-meta" class="text-[11px] text-slate-400">PER 4.64 · 52주 최고 2,987,000원 · 52주 최저 537,000원</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">비교 종목</span>
+            <select id="compare-select" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-slate-200">
+              <option value="NONE">비교 없음</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PANEL 1: Dark Neon Comparison Chart -->
+        <div class="neon-panel relative overflow-hidden rounded-2xl p-4">
+          <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
+                <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+                <span id="neon-panel-subtitle">실제 주가 vs AI 예측 비교</span>
+              </span>
+              <div id="corr-badge" class="mt-1.5 hidden text-[11px] font-medium text-slate-300"></div>
+            </div>
+
+            <!-- Floating Signature Comparison Card -->
+            <div class="relative rounded-2xl border border-cyan-400/45 bg-[#061830]/90 px-3 pb-2.5 pt-4 shadow-xl">
+              <div id="neon-date-pill" class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-300/60 bg-sky-600 px-3 py-0.5 text-[11px] font-extrabold text-white shadow">10월 12일</div>
+              <div class="flex items-center gap-2">
+                <div class="emerald-glow-badge rounded-xl px-3 py-1.5 text-center">
+                  <div id="neon-pred-label" class="text-[10px] font-semibold text-emerald-100">AI 트레이더 예측</div>
+                  <div id="neon-pred-val" class="text-sm font-extrabold tracking-tight text-white sm:text-base">1,654,000원</div>
+                </div>
+                <div class="cyan-glow-badge rounded-xl px-3 py-1.5 text-center">
+                  <div id="neon-actual-label" class="text-[10px] font-semibold text-cyan-100">실제 금액</div>
+                  <div id="neon-actual-val" class="text-sm font-extrabold tracking-tight text-white sm:text-base">1,605,000원</div>
+                </div>
+              </div>
+              <div id="neon-diff-line" class="mt-1.5 text-center text-[11px] font-semibold text-cyan-200">오차율 3.05% · 하락 방향 적중</div>
+            </div>
+          </div>
+
+          <div class="relative h-60 w-full sm:h-64">
+            <canvas id="neon-chart" class="h-full w-full"></canvas>
+            <div id="neon-tooltip" class="pointer-events-none absolute hidden rounded-lg border border-cyan-400/40 bg-slate-950/95 px-2.5 py-1.5 text-xs text-slate-100 shadow-xl"></div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: Light '주가 추이' Candlestick + Dashed Forecast Curve -->
+        <div class="light-chart-panel overflow-hidden rounded-2xl p-4 text-slate-900">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-slate-900 px-2.5 py-1 text-xs font-extrabold tracking-tight text-white">주가 추이</span>
+              <span id="light-chart-desc" class="text-xs font-semibold text-slate-600">실제 일봉 캔들 → AI 점선 예측 경로</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-chart-candle" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">캔들차트</button>
+              <button id="btn-chart-line" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">종가 선형</button>
+            </div>
+          </div>
+
+          <div class="relative h-64 w-full sm:h-72">
+            <canvas id="candle-chart" class="h-full w-full"></canvas>
+            <div id="candle-tooltip" class="pointer-events-none absolute hidden rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-xs text-slate-800 shadow-lg"></div>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-[#b91c1c]"></span>상승(양봉)</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-[#1e3a8a]"></span>하락(음봉)</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-0.5 w-4 border-t-2 border-dashed border-slate-900"></span>AI 예측 경로</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-3 rounded-sm bg-cyan-500/20"></span>신뢰구간(±1σ)</span>
+            </div>
+            <span class="font-medium text-slate-500">기준: Google Finance 실거래 종가 (2026-09-18 ~ 12-18)</span>
+          </div>
+        </div>
+
+        <!-- PANEL 3: Daily & Monthly Forecast Schedule List (일별·월별 예측 목록) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="flex items-center gap-2 text-sm font-extrabold text-white">
+                <i data-lucide="calendar-range" class="h-4 w-4 text-cyan-400"></i>
+                <span id="schedule-title">SK하이닉스 일별·월별 AI 예측 목록</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">선택한 종목의 향후 일별(최대 30거래일) 및 월별(1~12개월) 예측가와 신뢰구간을 표로 확인하고 CSV로 저장할 수 있습니다.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+                <button id="sched-tab-daily" type="button" class="rounded-md px-2.5 py-1 font-bold transition">일별 예측 목록</button>
+                <button id="sched-tab-monthly" type="button" class="rounded-md px-2.5 py-1 font-bold transition">월별 예측 목록</button>
+              </div>
+              <button id="btn-export-schedule-csv" type="button" class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-bold text-cyan-200 transition hover:bg-cyan-500/20">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i>
+                <span>예측표 CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="custom-scroll max-h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70">
+            <table class="w-full text-left text-xs">
+              <thead class="sticky top-0 bg-slate-900 text-[11px] font-bold text-slate-400">
+                <tr>
+                  <th class="px-3 py-2">구분</th>
+                  <th class="px-3 py-2">예측 일자 / 월</th>
+                  <th class="px-3 py-2 text-right">AI 예측가</th>
+                  <th class="px-3 py-2 text-right">기준가 대비</th>
+                  <th class="hidden px-3 py-2 text-right sm:table-cell">신뢰구간 (-1σ ~ +1σ)</th>
+                  <th class="px-3 py-2 text-center">AI 신호</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Social & Industry Variable Sliders (Affects ALL 37 Stocks) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="flex items-center gap-2 text-sm font-extrabold text-white">
+                <i data-lucide="sliders-horizontal" class="h-4 w-4 text-cyan-400"></i>
+                <span>사회적·AI·반도체 산업 변수 시뮬레이션 (37개 전 종목 동시 반영)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">변수를 조절하면 AI 플랫폼 · 램/메모리 · 반도체 밸류체인별 민감도에 따라 일별·월별 예측가가 즉시 재계산됩니다.</p>
+            </div>
+            <button id="btn-reset-vars" type="button" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200">초기화</button>
+          </div>
+
+          <!-- Scenario Presets -->
+          <div class="mb-3 flex flex-wrap gap-1.5">
+            <button data-preset="neutral" type="button" class="preset-btn rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-cyan-400">기본 중립</button>
+            <button data-preset="hbm_boom" type="button" class="preset-btn rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20">AI·HBM·LLM 슈퍼사이클</button>
+            <button data-preset="export_ban" type="button" class="preset-btn rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20">미·중 수출규제 충격</button>
+            <button data-preset="rate_cut" type="button" class="preset-btn rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20">금리 인하·유동성 랠리</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">AI·LLM·HBM 데이터센터 수요</span>
+                <span id="val-aiDemand" class="font-mono font-bold text-cyan-300">0</span>
+              </div>
+              <input id="var-aiDemand" type="range" min="-100" max="100" value="0" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>투자 둔화</span><span>폭발적 증설</span></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">미·중 반도체 규제·지정학</span>
+                <span id="val-geopolitics" class="font-mono font-bold text-cyan-300">0</span>
+              </div>
+              <input id="var-geopolitics" type="range" min="-100" max="100" value="0" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>관세·수출통제</span><span>규제 완화</span></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">금리·거시경제 유동성</span>
+                <span id="val-macroRate" class="font-mono font-bold text-cyan-300">0</span>
+              </div>
+              <input id="var-macroRate" type="range" min="-100" max="100" value="0" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>긴축·고금리</span><span>인하·완화</span></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">환율·외국인 수급 심리</span>
+                <span id="val-fxFlow" class="font-mono font-bold text-cyan-300">0</span>
+              </div>
+              <input id="var-fxFlow" type="range" min="-100" max="100" value="0" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>외인 이탈</span><span>외인 순매수</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (5 cols): ALL Stocks Batch Prediction Screener -->
+      <div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/80 xl:col-span-5">
+        <div class="border-b border-slate-800 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="flex items-center gap-2 text-sm font-extrabold text-white">
+              <i data-lucide="layers" class="h-4 w-4 text-cyan-400"></i>
+              <span id="screener-title">국장 AI 일괄 예측 스캐너</span>
+              <span id="stock-count-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-cyan-300">16종목</span>
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-export-all-csv" type="button" title="현재 목록 전체 예측 CSV 저장" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:border-cyan-400 hover:text-cyan-200">
+                <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 text-emerald-400"></i>
+                <span>CSV</span>
+              </button>
+              <select id="sort-select" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-slate-200">
+                <option value="predDesc">예측 상승률순</option>
+                <option value="predAsc">예측 하락률순</option>
+                <option value="accDesc">정확도순</option>
+                <option value="nameAsc">종목명순</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Market Tabs & Search -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+              <button data-market="KR" type="button" class="market-tab rounded-md px-2.5 py-1 font-bold transition">국장 (16)</button>
+              <button data-market="US" type="button" class="market-tab rounded-md px-2.5 py-1 font-bold transition">미장 (21)</button>
+              <button data-market="ALL" type="button" class="market-tab rounded-md px-2.5 py-1 font-bold transition">전체 (37)</button>
+            </div>
+            <div class="relative min-w-[140px] flex-1">
+              <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"></i>
+              <input id="search-input" type="text" placeholder="종목명·티커·GPT/Claude/Gemini 검색..." class="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Sector / Category Filter Pills -->
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button data-chain="ALL" type="button" class="chain-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition">전체 섹터</button>
+            <button data-chain="AI 업체" type="button" class="chain-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition">AI 업체 (GPT·Claude·Gemini)</button>
+            <button data-chain="램·메모리" type="button" class="chain-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition">램·메모리</button>
+            <button data-chain="반도체" type="button" class="chain-pill rounded-full px-2.5 py-1 text-[11px] font-semibold transition">반도체·소부장</button>
+          </div>
+
+          <!-- AI Partner Note -->
+          <div class="mt-2.5 rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] text-indigo-200">
+            <strong>AI 생태계 연동:</strong> 비상장사인 <strong>OpenAI(GPT)</strong>·<strong>Anthropic(Claude)</strong>는 핵심 상장 파트너인 <strong>MSFT(OpenAI)</strong>·<strong>AMZN/GOOGL(Anthropic·Gemini)</strong>로 매핑되어 있습니다.
+          </div>
+        </div>
+
+        <!-- Stock List -->
+        <div id="stock-list" class="custom-scroll max-h-[1040px] flex-1 divide-y divide-slate-800/80 overflow-y-auto"></div>
+
+        <!-- Footer Disclaimer -->
+        <div class="border-t border-slate-800 bg-slate-950/60 px-4 py-2.5 text-[11px] leading-relaxed text-slate-400">
+          <strong class="text-slate-300">투자 유의:</strong> 본 시스템의 일별·월별 AI 예측값은 Google Finance 실거래 과거 종가 패턴과 설정한 사회적 변수를 반영한 교육·시뮬레이션 결과이며 실제 투자 수익을 보장하지 않습니다.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Python Full-System Code Modal -->
+  <div id="python-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-cyan-500/40 bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+        <div>
+          <h3 class="text-base font-extrabold text-white">실전 로컬 실행용 Python 코드 (semi_ai_trader.py)</h3>
+          <p class="text-xs text-slate-400">국장 16종목 + 미장 21종목(반도체·AI·램메모리)을 yfinance로 실시간 수집해 일별·월별 AI 예측</p>
+        </div>
+        <button id="btn-close-python" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="custom-scroll flex-1 overflow-auto bg-[#040914] p-4">
+        <pre id="python-code-block" class="font-mono text-xs leading-relaxed text-cyan-100"></pre>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900 px-5 py-3">
+        <span class="text-xs text-slate-400">설치: <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">pip install yfinance scikit-learn pandas numpy matplotlib</code></span>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-python" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            <span>코드 복사</span>
+          </button>
+          <button id="btn-download-python" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-400">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            <span>.py 다운로드</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED REAL DATASET — 37 STOCKS (16 KR + 21 US, Google Finance)
+    // =========================================================================
+    let USD_KRW = 1343.48;
+
+    const KR_DATES = [
+      '2026-09-18','2026-09-21','2026-09-22','2026-09-23','2026-09-28','2026-09-29','2026-09-30',
+      '2026-10-01','2026-10-02','2026-10-06','2026-10-07','2026-10-08','2026-10-12','2026-10-13',
+      '2026-10-14','2026-10-15','2026-10-16','2026-10-19','2026-10-20','2026-10-21','2026-10-22',
+      '2026-10-23','2026-10-26','2026-10-27','2026-10-28','2026-10-29','2026-10-30','2026-11-02',
+      '2026-11-03','2026-11-04','2026-11-05','2026-11-06','2026-11-09','2026-11-10','2026-11-11',
+      '2026-11-12','2026-11-13','2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20',
+      '2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-30','2026-12-01',
+      '2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10',
+      '2026-12-11','2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18'
+    ];
+
+    const US_DATES = [
+      '2026-09-18','2026-09-21','2026-09-22','2026-09-23','2026-09-24','2026-09-25','2026-09-28',
+      '2026-09-29','2026-09-30','2026-10-01','2026-10-02','2026-10-05','2026-10-06','2026-10-07',
+      '2026-10-08','2026-10-09','2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16',
+      '2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-26','2026-10-27',
+      '2026-10-28','2026-10-29','2026-10-30','2026-11-02','2026-11-03','2026-11-04','2026-11-05',
+      '2026-11-06','2026-11-09','2026-11-10','2026-11-11','2026-11-12','2026-11-13','2026-11-16',
+      '2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25',
+      '2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07',
+      '2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14','2026-12-15','2026-12-16',
+      '2026-12-17'
+    ];
+
+    const STOCKS = [
+      // ==================== 국장 (KRX / KOSDAQ — 16종목) ====================
+      // [국장 램·메모리]
+      {
+        symbol: '000660', name: 'SK하이닉스', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: '램·메모리', chain: '램·메모리', subRole: 'HBM3E/HBM4 · DRAM 글로벌 선도',
+        keywords: 'hbm dram 메모리 램 하이닉스',
+        per: 4.64, divYield: 1.85, high52: 2987000, low52: 537000,
+        lastOhlc: { o: 1229000, h: 1267000, l: 1194000, c: 1225000 },
+        sens: { aiDemand: 1.35, geopolitics: 0.95, macroRate: 0.75, fxFlow: 1.15 },
+        dates: KR_DATES,
+        closes: [1857000,1868000,1840000,1862000,1768000,1765000,1776000,1833000,1841000,1773000,1723000,1681000,1605000,1443000,1419000,1262000,1272000,1277000,1223000,1294000,1223000,1277000,1275000,1341000,1487000,1526000,1418000,1472000,1398000,1396000,1264000,1132000,1136000,1212000,1277000,1254000,1216000,1120000,1098000,1144000,1183000,1113000,1085000,1158000,1030000,1053000,1110000,1237000,1260000,1291000,1337000,1253000,1234000,1270000,1229000,1268000,1165000,1191000,1155000,1176000,1224000,1225000]
+      },
+      {
+        symbol: '005930', name: '삼성전자', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: '램·메모리', chain: '램·메모리', subRole: 'DRAM·NAND 메모리 · 파운드리 종합',
+        keywords: '삼성 메모리 램 dram nand 파운드리',
+        per: 5.57, divYield: 3.32, high52: 374500, low52: 105700,
+        lastOhlc: { o: 179000, h: 180900, l: 175900, c: 178100 },
+        sens: { aiDemand: 1.05, geopolitics: 0.90, macroRate: 0.85, fxFlow: 1.25 },
+        dates: KR_DATES,
+        closes: [261000,274000,276500,285500,270000,272500,268500,276000,276000,272000,268500,262000,250500,232000,232000,210000,215500,218000,211500,223500,214500,215500,213000,222000,242000,232000,225000,229000,219500,218000,201500,188700,189900,198900,206000,208000,206000,196800,190300,194700,196900,183100,177500,189400,170700,171300,179100,191700,193200,195500,201000,188800,185500,187000,182400,186900,175900,175500,171700,174000,179000,178100]
+      },
+      {
+        symbol: '067310', name: '하나마이크론', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '램·메모리', chain: '램·메모리', subRole: '메모리 후공정·패키징(OSAT)',
+        keywords: '램 메모리 패키징 osat 하나마이크론',
+        per: 8.63, divYield: 0.29, high52: 58500, low52: 20150,
+        lastOhlc: { o: 24450, h: 25250, l: 23850, c: 24250 },
+        sens: { aiDemand: 1.15, geopolitics: 0.85, macroRate: 0.90, fxFlow: 1.00 },
+        dates: KR_DATES,
+        closes: [38650,44800,45650,46200,45950,46500,47350,51200,51500,52800,50700,51200,48500,49350,44700,38800,40850,39450,37750,38800,36900,35850,33700,35500,37100,37100,33400,34750,32250,32550,27700,24100,25200,27200,30200,29200,28950,24400,23000,23300,24700,21900,21650,23000,20650,20400,22700,24700,24450,24600,25700,23700,23150,23800,23200,23450,21400,22600,22300,23300,24250,24250]
+      },
+      {
+        symbol: '080220', name: '제주반도체', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '램·메모리', chain: '램·메모리', subRole: '저전력 모바일·IoT 메모리(MCP)',
+        keywords: '램 메모리 mcp 제주반도체 온디바이스',
+        per: 5.94, divYield: 0.00, high52: 138000, low52: 17990,
+        lastOhlc: { o: 53800, h: 55100, l: 52500, c: 53200 },
+        sens: { aiDemand: 1.20, geopolitics: 0.80, macroRate: 0.95, fxFlow: 0.95 },
+        dates: KR_DATES,
+        closes: [73400,75200,75600,77600,74600,77000,78300,88200,92400,93600,84700,86400,80900,74900,72200,63500,68700,69200,66000,68400,64800,65600,61300,63900,69500,70300,64100,65800,62600,63200,55700,50100,52800,55900,61700,60500,60100,53500,51300,51400,54000,48000,49000,52300,47000,46350,52100,55700,57300,55900,58500,53200,51600,54500,53200,53800,50600,51500,50900,52500,53800,53200]
+      },
+      // [국장 AI 업체]
+      {
+        symbol: '035420', name: 'NAVER', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: 'AI 업체', chain: 'AI 플랫폼', subRole: '하이퍼클로바X LLM · AI 검색·클라우드',
+        keywords: '네이버 ai llm 하이퍼클로바 클라우드',
+        per: 13.56, divYield: 1.74, high52: 304000, low52: 144900,
+        lastOhlc: { o: 149700, h: 151500, l: 149100, c: 150900 },
+        sens: { aiDemand: 1.25, geopolitics: 0.45, macroRate: 1.15, fxFlow: 1.00 },
+        dates: KR_DATES,
+        closes: [197700,197900,201000,194700,197700,194800,193700,191200,192200,191100,189000,183800,180500,178000,179400,173600,180000,182900,178000,179500,176400,173600,174200,174300,178000,174900,172300,175400,169000,170800,184900,190200,187100,193000,194300,181800,172500,172900,170000,170300,168300,161600,150000,156100,159000,160200,163400,164200,164600,166200,169600,162200,161300,162900,163700,164500,159000,159600,155900,147700,149200,150900]
+      },
+      {
+        symbol: '035720', name: '카카오', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: 'AI 업체', chain: 'AI 플랫폼', subRole: '카나나(Kanana) AI 에이전트 · 플랫폼',
+        keywords: '카카오 ai 에이전트 카나나 플랫폼',
+        per: 33.89, divYield: 0.26, high52: 64500, low52: 28300,
+        lastOhlc: { o: 29050, h: 29550, l: 28850, c: 29250 },
+        sens: { aiDemand: 1.15, geopolitics: 0.35, macroRate: 1.25, fxFlow: 0.95 },
+        dates: KR_DATES,
+        closes: [33550,33200,34150,33450,34150,33700,33550,33550,33450,33500,33050,32300,32000,31300,31700,31000,31850,32100,31550,30950,30350,29950,29550,29500,29800,29300,29450,29700,28800,29100,32200,32300,32100,32050,32000,31700,31700,32450,31700,31800,31900,31000,28950,30350,31000,30200,31050,31500,31000,31350,31750,30450,30850,31250,31200,32000,30350,31850,31300,29500,28950,29250]
+      },
+      {
+        symbol: '018260', name: '삼성SDS', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: 'AI 업체', chain: 'AI 플랫폼', subRole: '패브릭스(FabriX)·브리티 생성형 AI',
+        keywords: '삼성sds ai 클라우드 기업용 생성형',
+        per: 35.56, divYield: 1.12, high52: 388500, low52: 146100,
+        lastOhlc: { o: 287000, h: 290000, l: 277500, c: 284500 },
+        sens: { aiDemand: 1.30, geopolitics: 0.45, macroRate: 0.90, fxFlow: 0.95 },
+        dates: KR_DATES,
+        closes: [219500,224500,226000,220500,219000,216500,219000,223000,219500,219500,207000,195300,195400,197000,202500,194300,199900,203500,198800,201500,207000,213500,213000,215000,222500,206500,203000,208500,201500,204500,205000,218000,216500,232500,230500,230500,234500,229000,226000,231000,214500,209500,177200,184200,192500,193100,201500,207000,214500,216000,232500,238000,262000,275500,278000,294000,277000,278000,286500,272500,291500,284500]
+      },
+      {
+        symbol: '304100', name: '솔트룩스', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: 'AI 업체', chain: 'AI SW·LLM', subRole: '루시아(LUXIA) LLM · AI 에이전트',
+        keywords: '솔트룩스 ai llm 챗봇 소프트웨어',
+        per: null, divYield: 0.00, high52: 32600, low52: 9760,
+        lastOhlc: { o: 17150, h: 18330, l: 16690, c: 16750 },
+        sens: { aiDemand: 1.45, geopolitics: 0.30, macroRate: 1.15, fxFlow: 0.80 },
+        dates: KR_DATES,
+        closes: [15300,14910,15220,15070,15090,14630,14590,15250,15460,15600,14840,13970,13090,12920,12970,12120,12600,12830,12600,12510,13470,12810,12410,12880,13220,12390,12000,12160,11590,11490,11000,10480,10330,10910,11410,12400,11640,11100,10720,10960,11390,10460,10010,10650,10550,10460,11490,12190,12240,12220,13240,12410,12960,16520,16220,16210,18600,17960,18460,17490,17500,16750]
+      },
+      {
+        symbol: '328130', name: '루닛', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: 'AI 업체', chain: 'AI SW·LLM', subRole: '의료 영상·암 진단 AI 솔루션',
+        keywords: '루닛 의료 ai 바이오 소프트웨어',
+        per: null, divYield: 0.00, high52: 24550, low52: 8180,
+        lastOhlc: { o: 19170, h: 20450, l: 19070, c: 19850 },
+        sens: { aiDemand: 1.35, geopolitics: 0.35, macroRate: 1.20, fxFlow: 0.90 },
+        dates: KR_DATES,
+        closes: [8840,10450,9500,9810,11670,11800,10890,11100,10570,11120,11170,11370,10990,11350,11720,11040,11840,12990,12660,11510,11270,11300,14690,14650,14390,14980,15690,15530,15380,14900,14670,15450,16170,16840,14140,13720,15020,14700,15820,15760,16690,16220,15840,15620,16530,16760,17690,18560,17200,17150,17330,15950,15710,15590,15750,17080,16570,16720,18430,17570,18950,19850]
+      },
+      // [국장 반도체·소부장]
+      {
+        symbol: '042700', name: '한미반도체', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: 'HBM TC본더 장비 대장주',
+        keywords: '한미반도체 tc본더 장비 소부장 hbm',
+        per: 88.22, divYield: 0.45, high52: 426000, low52: 114700,
+        lastOhlc: { o: 179700, h: 182800, l: 176000, c: 177800 },
+        sens: { aiDemand: 1.45, geopolitics: 0.80, macroRate: 0.90, fxFlow: 1.05 },
+        dates: KR_DATES,
+        closes: [236000,236500,240000,243500,234500,252000,256500,268500,272000,278000,264500,267000,248500,229000,217500,192200,210000,212000,199900,203000,191200,191000,184000,191400,203500,196900,182700,191700,180000,186100,169100,161400,160700,173400,184000,181900,181700,169700,165300,167700,172400,153800,150800,163600,147300,147700,161200,167900,173400,176500,183200,169100,167500,171000,171500,170400,158900,164900,162900,171300,179600,177800]
+      },
+      {
+        symbol: '058470', name: '리노공업', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: '테스트 소켓·리노핀',
+        keywords: '리노공업 테스트 소켓 소부장 반도체',
+        per: 24.63, divYield: 1.46, high52: 129000, low52: 43150,
+        lastOhlc: { o: 55800, h: 56400, l: 54200, c: 54700 },
+        sens: { aiDemand: 1.10, geopolitics: 0.70, macroRate: 0.85, fxFlow: 0.95 },
+        dates: KR_DATES,
+        closes: [69600,69800,75000,74300,71200,73500,73400,81400,84300,86900,85200,87900,78100,79600,76000,67200,70800,69400,67500,67400,64200,61600,59000,61400,63500,61700,56100,57000,53500,55600,50300,46600,46450,48600,52000,52500,51600,49000,47650,48300,53400,45350,44700,48500,45750,46750,52400,53900,53200,53600,56300,52200,52300,54200,52300,54100,50300,52000,52400,52800,55300,54700]
+      },
+      {
+        symbol: '403870', name: 'HPSP', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: '전공정 고압수소 어닐링',
+        keywords: 'hpsp 어닐링 전공정 장비 소부장',
+        per: 39.52, divYield: 1.16, high52: 92000, low52: 27450,
+        lastOhlc: { o: 43600, h: 44850, l: 42800, c: 43100 },
+        sens: { aiDemand: 1.20, geopolitics: 0.85, macroRate: 0.90, fxFlow: 1.00 },
+        dates: KR_DATES,
+        closes: [53900,54700,54300,55500,56000,61000,63700,69000,65500,68800,65500,64600,61000,61600,57100,49750,54100,52600,50300,50900,48400,47700,44900,46100,47300,45650,42600,42950,39750,40650,36450,33350,34450,36450,40100,40450,40700,37000,36000,37850,42300,37800,37200,41200,38800,37600,40900,42600,41700,43750,45000,41450,40700,41600,40500,41100,39150,40950,41400,41850,43600,43100]
+      },
+      {
+        symbol: '007660', name: '이수페타시스', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: 'AI 가속기 초다층 MLB 기판',
+        keywords: '이수페타시스 mlb 기판 ai 가속기',
+        per: 26.08, divYield: 0.30, high52: 164400, low52: 57900,
+        lastOhlc: { o: 78900, h: 80300, l: 77200, c: 77700 },
+        sens: { aiDemand: 1.40, geopolitics: 0.75, macroRate: 0.85, fxFlow: 1.10 },
+        dates: KR_DATES,
+        closes: [103700,110300,112900,118900,112300,118000,115100,123400,121200,131900,122000,125500,120900,117200,111200,96300,99400,98600,95900,95900,90400,87000,83500,89000,96800,92600,84200,88000,79800,80500,69600,62100,63300,68700,82000,84100,88500,81500,83800,79900,83000,69600,71200,73600,64800,64900,68400,75500,78100,79600,84800,76800,76100,80000,77200,80500,74000,75000,76100,76600,78300,77700]
+      },
+      {
+        symbol: '036930', name: '주성엔지니어링', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: 'ALD 원자층 증착 장비',
+        keywords: '주성엔지니어링 ald 증착 장비 소부장',
+        per: 250.58, divYield: 0.03, high52: 284000, low52: 26650,
+        lastOhlc: { o: 154100, h: 159300, l: 149700, c: 151700 },
+        sens: { aiDemand: 1.25, geopolitics: 0.85, macroRate: 0.90, fxFlow: 1.00 },
+        dates: KR_DATES,
+        closes: [205500,205500,203500,209500,209000,222000,232500,241000,237000,278500,247500,267500,253000,262000,240500,204500,210500,209500,198100,205000,186700,179900,167600,174800,185500,177000,165000,168000,155100,167100,146700,132800,141700,152300,178400,172000,172500,152000,147700,150500,160000,145100,141700,149800,132700,137200,156900,166700,163700,165500,171400,154600,145500,154900,150700,151200,137100,142000,145800,149400,154100,151700]
+      },
+      {
+        symbol: '240810', name: '원익IPS', market: 'KR', exchange: 'KOSDAQ', currency: 'KRW',
+        sector: '반도체', chain: '장비·소부장', subRole: 'PECVD·전공정 반도체 장비',
+        keywords: '원익ips 전공정 장비 소부장 반도체',
+        per: 24.84, divYield: 0.26, high52: 187800, low52: 55400,
+        lastOhlc: { o: 77500, h: 78400, l: 75000, c: 75600 },
+        sens: { aiDemand: 1.15, geopolitics: 0.85, macroRate: 0.90, fxFlow: 1.00 },
+        dates: KR_DATES,
+        closes: [121500,129000,130300,133700,123200,130300,131500,143500,138200,141300,131100,133700,130900,130400,121500,102700,109000,108500,103200,104800,96500,95600,89400,93800,99500,95900,88500,91000,84500,86400,72800,66700,67300,68400,79700,79200,77700,70100,68900,70800,76700,65600,65600,71600,63800,64500,69700,73800,73500,74500,78100,72000,70100,72800,70700,70900,67700,67600,68800,71200,77400,75600]
+      },
+      {
+        symbol: '000990', name: 'DB하이텍', market: 'KR', exchange: 'KRX', currency: 'KRW',
+        sector: '반도체', chain: '파운드리', subRole: '8인치 아날로그·전력 파운드리',
+        keywords: 'db하이텍 파운드리 반도체 아날로그',
+        per: 11.93, divYield: 1.03, high52: 230500, low52: 63300,
+        lastOhlc: { o: 80500, h: 80800, l: 77900, c: 78600 },
+        sens: { aiDemand: 0.75, geopolitics: 1.10, macroRate: 0.90, fxFlow: 1.05 },
+        dates: KR_DATES,
+        closes: [126100,131900,130700,132000,127100,139800,136600,142500,140800,139700,134400,138800,131700,126500,117600,102700,108000,106700,100600,103800,98900,97800,93100,94800,100200,99000,92000,94500,96400,96600,84700,83100,82500,87700,98400,82300,81600,74300,72500,74300,75900,68500,66500,71000,65700,66500,70600,75000,75700,77200,81500,75000,75000,78000,76600,79900,75000,76200,77000,78800,80500,78600]
+      },
+
+      // ==================== 미장 (NASDAQ / NYSE — 21종목) ====================
+      // [미장 AI 업체 — Google Gemini, OpenAI/GPT, Anthropic/Claude, Meta Llama 등]
+      {
+        symbol: 'GOOGL', name: 'Alphabet (Google)', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'Google Gemini · TPU · 클라우드 AI',
+        keywords: '구글 google gemini 제미나이 tpu ai 빅테크',
+        per: 14.61, divYield: 0.31, high52: 408.61, low52: 259.00,
+        lastOhlc: { o: 271.09, h: 280.85, l: 270.91, c: 279.92 },
+        sens: { aiDemand: 1.35, geopolitics: 0.65, macroRate: 0.90, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [349.54,354.97,351.16,337.83,342.36,343.92,342.75,340.92,344.08,338.24,343.50,346.47,347.68,350.50,348.29,351.66,352.72,353.78,347.64,349.22,340.59,344.18,340.28,334.76,324.22,320.21,316.80,320.58,324.89,283.82,279.84,278.99,280.03,288.93,282.57,284.78,288.15,287.38,293.45,298.70,295.77,283.72,280.20,282.44,272.66,265.29,282.10,279.05,273.10,274.72,295.16,299.98,291.63,291.71,285.39,287.75,284.55,282.54,271.98,268.85,266.59,262.57,266.00,279.92]
+      },
+      {
+        symbol: 'MSFT', name: 'Microsoft (OpenAI·GPT)', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'OpenAI·GPT 최대 파트너 · Azure AI',
+        keywords: '마이크로소프트 openai gpt 지피티 chatgpt 챗지피티 azure ai',
+        per: 22.94, divYield: 0.89, high52: 559.15, low52: 349.20,
+        lastOhlc: { o: 431.29, h: 441.96, l: 430.91, c: 439.20 },
+        sens: { aiDemand: 1.40, geopolitics: 0.55, macroRate: 0.85, fxFlow: 0.50 },
+        dates: US_DATES,
+        closes: [493.78,501.61,498.00,500.59,497.93,516.17,509.22,508.96,512.90,512.80,517.53,525.18,529.30,529.76,522.61,535.07,541.15,543.45,533.69,539.44,529.05,533.52,531.87,532.95,521.08,524.51,532.60,531.33,531.01,530.14,521.91,507.12,520.99,555.80,535.93,530.61,545.18,533.16,521.13,523.00,523.88,517.99,506.24,508.29,498.30,484.52,492.50,496.13,489.93,492.85,487.20,475.46,476.54,467.11,450.00,458.57,476.88,457.89,441.60,439.91,428.19,422.28,422.29,439.20]
+      },
+      {
+        symbol: 'AMZN', name: 'Amazon (Anthropic·Claude)', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'Anthropic·Claude 핵심 파트너 · AWS AI',
+        keywords: '아마존 anthropic claude 클로드 앤트로픽 aws bedrock ai',
+        per: 20.97, divYield: 0.00, high52: 287.16, low52: 196.00,
+        lastOhlc: { o: 254.80, h: 260.30, l: 253.87, c: 259.43 },
+        sens: { aiDemand: 1.35, geopolitics: 0.65, macroRate: 0.95, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [253.71,258.45,254.98,249.27,249.38,249.67,246.15,246.67,249.15,248.23,251.52,251.40,256.29,259.92,254.06,262.43,259.53,258.58,254.08,254.76,250.00,262.45,262.63,262.37,250.38,248.00,249.09,253.10,254.60,243.79,240.35,245.63,250.69,266.03,260.21,259.30,266.93,270.87,266.17,267.44,266.66,257.75,257.89,267.74,257.37,246.82,255.39,252.29,244.43,254.12,258.74,262.48,262.47,258.78,254.52,255.26,259.43,257.55,249.89,252.39,253.28,250.87,250.29,259.43]
+      },
+      {
+        symbol: 'META', name: 'Meta (Llama AI)', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'Llama 오픈소스 LLM · AI 인프라',
+        keywords: '메타 meta llama 라마 ai 오픈소스 페이스북',
+        per: 23.99, divYield: 0.30, high52: 779.82, low52: 520.26,
+        lastOhlc: { o: 692.03, h: 712.45, l: 687.50, c: 703.80 },
+        sens: { aiDemand: 1.35, geopolitics: 0.60, macroRate: 0.95, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [665.75,741.25,736.60,744.10,777.59,751.66,715.62,738.79,725.18,725.93,728.08,741.90,738.88,721.31,720.89,718.67,742.96,762.50,737.54,736.72,709.33,705.44,694.25,697.52,648.85,642.62,630.56,620.19,612.49,624.52,614.99,606.73,621.03,630.00,605.08,610.15,641.37,641.39,628.77,623.61,641.69,626.41,618.87,616.38,596.22,560.84,597.60,589.82,609.89,630.01,633.47,647.97,646.30,627.51,625.70,650.60,660.62,651.17,649.34,687.34,659.14,657.72,677.91,703.80]
+      },
+      {
+        symbol: 'AAPL', name: 'Apple', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'Apple Intelligence · 온디바이스 AI',
+        keywords: '애플 apple intelligence 아이폰 온디바이스 ai',
+        per: 36.61, divYield: 0.33, high52: 360.83, low52: 243.42,
+        lastOhlc: { o: 326.05, h: 329.90, l: 324.96, c: 328.73 },
+        sens: { aiDemand: 1.00, geopolitics: 1.15, macroRate: 0.85, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [336.13,338.98,339.75,337.02,335.92,341.07,338.40,329.40,333.02,330.32,333.69,332.89,333.63,336.67,340.42,336.64,340.97,341.27,342.96,342.00,343.46,342.94,339.50,343.99,348.22,347.73,343.91,347.10,343.83,348.91,344.63,338.32,331.90,349.51,344.17,342.37,350.69,348.51,355.63,354.88,356.27,352.78,351.91,352.45,349.21,342.56,349.08,354.07,355.58,358.54,354.00,351.19,350.95,346.85,345.87,349.46,354.05,352.27,341.43,338.65,332.67,327.68,326.57,328.73]
+      },
+      {
+        symbol: 'TSLA', name: 'Tesla (자율주행·xAI)', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI 빅테크', subRole: 'FSD 자율주행 AI · Dojo · xAI 생태계',
+        keywords: '테슬라 tesla fsd 자율주행 xai grok 그록 로봇 ai',
+        per: 413.49, divYield: 0.00, high52: 498.83, low52: 297.38,
+        lastOhlc: { o: 373.05, h: 381.13, l: 371.08, c: 376.03 },
+        sens: { aiDemand: 1.25, geopolitics: 1.10, macroRate: 1.20, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [364.27,375.30,378.90,380.12,377.94,372.11,357.45,352.84,354.81,354.11,370.59,378.73,380.68,377.81,375.00,382.70,378.03,375.23,367.16,362.44,354.72,368.06,373.71,386.47,374.58,372.22,391.62,407.46,404.22,403.30,399.81,403.82,398.50,385.19,343.69,358.22,378.05,379.78,390.84,397.45,390.22,379.74,380.11,383.72,374.41,345.82,385.46,384.68,380.14,400.45,413.73,424.46,424.59,424.76,410.65,368.12,364.70,349.02,347.87,349.17,362.57,366.18,363.56,376.03]
+      },
+      {
+        symbol: 'PLTR', name: 'Palantir', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI SW·LLM', subRole: '엔터프라이즈 AIP · 국방·산업 AI',
+        keywords: '팔란티어 palantir aip ai 소프트웨어 국방',
+        per: 136.53, divYield: 0.00, high52: 212.94, low52: 106.38,
+        lastOhlc: { o: 186.74, h: 195.95, l: 186.74, c: 194.80 },
+        sens: { aiDemand: 1.50, geopolitics: 0.50, macroRate: 1.15, fxFlow: 0.60 },
+        dates: US_DATES,
+        closes: [177.64,183.09,184.99,191.79,192.59,189.67,187.48,186.97,187.05,190.04,188.75,189.40,192.07,194.12,198.78,209.05,209.00,208.67,200.97,200.50,186.03,194.15,192.60,201.72,196.19,196.75,198.84,198.73,196.81,196.42,184.11,178.34,175.40,171.70,154.99,160.38,169.20,168.82,172.40,171.58,167.99,160.39,156.56,156.67,153.68,143.49,159.36,161.18,163.59,172.25,168.39,180.55,183.84,181.77,177.92,177.56,184.42,188.41,180.87,179.83,175.89,177.96,182.96,194.80]
+      },
+      {
+        symbol: 'ORCL', name: 'Oracle', market: 'US', exchange: 'NYSE', currency: 'USD',
+        sector: 'AI 업체', chain: 'AI SW·LLM', subRole: 'OCI AI 데이터센터 · OpenAI 인프라',
+        keywords: '오라클 oracle oci ai 데이터센터 클라우드',
+        per: 20.49, divYield: 1.67, high52: 250.25, low52: 92.27,
+        lastOhlc: { o: 116.85, h: 121.06, l: 116.49, c: 120.01 },
+        sens: { aiDemand: 1.35, geopolitics: 0.55, macroRate: 0.90, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [147.61,148.56,149.20,144.56,139.54,137.10,132.60,137.79,137.30,138.07,142.30,142.48,144.77,143.56,135.69,141.40,137.39,143.20,130.55,134.47,128.23,129.59,131.14,129.13,125.54,126.16,126.06,130.53,144.54,139.56,130.67,119.22,126.19,123.73,115.16,116.10,119.79,117.98,128.38,127.11,125.35,119.09,115.00,113.89,110.57,101.19,113.68,109.50,103.88,107.13,110.44,109.23,107.19,107.69,97.52,94.80,97.18,99.35,96.76,97.18,98.60,108.32,112.42,120.01]
+      },
+      // [미장 램·메모리]
+      {
+        symbol: 'MU', name: 'Micron', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '램·메모리', chain: '램·메모리', subRole: '미국 대표 HBM3E · DRAM · NAND',
+        keywords: '마이크론 micron hbm dram 램 메모리',
+        per: 11.57, divYield: 0.07, high52: 1255.00, low52: 246.20,
+        lastOhlc: { o: 816.65, h: 877.00, l: 811.67, c: 859.81 },
+        sens: { aiDemand: 1.40, geopolitics: 0.90, macroRate: 0.95, fxFlow: 0.70 },
+        dates: US_DATES,
+        closes: [1015.80,1043.96,1096.16,1071.88,1080.53,1082.28,1053.98,1065.08,1065.11,1097.39,1074.89,1063.96,1045.56,1088.00,1035.84,1029.00,989.04,953.19,914.13,931.24,878.84,904.90,896.07,913.67,856.49,877.55,903.70,928.76,983.23,934.27,884.74,833.59,855.10,795.23,656.39,690.00,733.15,725.11,811.30,798.44,778.31,719.02,712.42,705.27,690.44,594.51,707.70,629.79,601.25,645.40,690.46,731.58,719.51,761.10,727.08,678.12,665.15,739.08,709.77,756.75,739.65,743.26,801.79,859.81]
+      },
+      {
+        symbol: 'WDC', name: 'Western Digital', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '램·메모리', chain: '램·메모리', subRole: 'NAND 플래시·SSD·AI 스토리지',
+        keywords: '웨스턴디지털 wdc nand ssd 메모리 램 스토리지',
+        per: 14.76, divYield: 0.18, high52: 799.87, low52: 171.26,
+        lastOhlc: { o: 366.49, h: 383.55, l: 366.27, c: 380.03 },
+        sens: { aiDemand: 1.30, geopolitics: 0.85, macroRate: 0.95, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [441.36,448.17,464.60,473.69,450.31,456.81,453.23,453.48,454.46,462.56,415.29,441.64,411.04,405.42,393.31,397.28,386.94,380.71,364.10,356.45,332.00,352.21,364.32,378.51,354.19,343.67,356.13,380.88,396.42,395.41,366.11,338.59,347.35,323.83,267.63,263.78,289.78,289.20,313.31,311.21,295.65,280.93,283.33,288.19,296.78,261.11,297.25,273.95,272.45,292.11,321.63,337.22,323.20,329.78,315.64,298.83,298.52,315.12,296.74,303.89,315.35,313.16,347.80,380.03]
+      },
+      {
+        symbol: 'STX', name: 'Seagate', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '램·메모리', chain: '램·메모리', subRole: 'AI 데이터센터 대용량 HDD/스토리지',
+        keywords: '시게이트 seagate stx 스토리지 메모리 데이터센터',
+        per: 33.14, divYield: 0.48, high52: 1145.00, low52: 274.30,
+        lastOhlc: { o: 605.50, h: 634.82, l: 604.37, c: 630.78 },
+        sens: { aiDemand: 1.25, geopolitics: 0.80, macroRate: 0.90, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [858.79,877.33,919.84,923.86,905.92,916.83,921.51,913.45,922.34,945.57,848.99,887.09,805.63,807.57,774.83,783.00,753.25,747.20,713.54,690.81,639.01,660.81,675.13,696.89,642.14,630.49,644.21,667.85,697.97,700.47,644.58,593.76,606.38,557.06,466.53,460.99,506.14,501.62,551.72,545.14,528.29,499.00,504.40,515.90,521.39,457.01,520.10,482.48,472.33,509.46,563.59,593.65,577.38,581.69,543.12,509.63,513.79,537.92,504.57,509.54,525.71,510.69,567.56,630.78]
+      },
+      // [미장 반도체·AI 칩·파운드리·장비]
+      {
+        symbol: 'NVDA', name: 'NVIDIA', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: 'AI 팹리스', subRole: 'AI GPU · CUDA 생태계 절대강자',
+        keywords: '엔비디아 nvidia gpu cuda ai 반도체',
+        per: 14.80, divYield: 0.73, high52: 243.37, low52: 118.25,
+        lastOhlc: { o: 130.41, h: 138.46, l: 130.35, c: 137.77 },
+        sens: { aiDemand: 1.50, geopolitics: 1.15, macroRate: 0.90, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [222.27,227.38,228.87,225.51,224.58,225.07,228.86,227.21,228.38,230.86,233.95,238.90,239.24,237.47,230.48,229.28,226.32,228.52,221.30,217.23,214.13,217.09,216.47,221.97,212.21,210.96,216.00,217.94,215.38,213.66,204.64,202.06,206.69,200.13,181.60,186.64,178.67,168.89,173.73,166.19,162.85,156.14,155.46,150.96,145.98,125.53,165.05,155.38,149.30,150.72,152.55,156.67,151.72,150.57,138.81,130.87,129.86,132.82,125.57,127.53,123.62,119.22,123.28,137.77]
+      },
+      {
+        symbol: 'AMD', name: 'AMD', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: 'AI 팹리스', subRole: 'MI300/MI400 AI GPU · EPYC CPU',
+        keywords: 'amd 에이엠디 gpu cpu ai 반도체',
+        per: 110.22, divYield: 0.00, high52: 658.52, low52: 188.22,
+        lastOhlc: { o: 473.09, h: 509.38, l: 471.92, c: 507.18 },
+        sens: { aiDemand: 1.40, geopolitics: 1.00, macroRate: 1.05, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [559.82,615.52,623.77,614.61,629.26,630.63,607.87,607.57,611.76,615.73,633.91,631.75,649.42,645.86,620.68,608.10,594.24,605.53,570.82,562.23,528.75,538.05,534.74,552.72,507.93,516.79,531.28,560.26,578.44,566.42,504.80,466.84,483.90,488.78,404.40,449.04,508.58,515.21,552.90,585.30,534.06,504.28,503.41,530.14,489.19,424.39,453.46,413.27,406.03,425.71,427.78,463.70,457.75,490.43,451.14,428.69,418.96,437.85,407.45,420.28,408.50,415.79,454.45,507.18]
+      },
+      {
+        symbol: 'AVGO', name: 'Broadcom', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: 'AI 팹리스', subRole: '맞춤형 AI ASIC(TPU) · 네트워크 칩',
+        keywords: '브로드컴 broadcom asic tpu ai 반도체',
+        per: 41.78, divYield: 0.74, high52: 495.00, low52: 278.00,
+        lastOhlc: { o: 369.91, h: 389.64, l: 368.00, c: 389.05 },
+        sens: { aiDemand: 1.35, geopolitics: 0.85, macroRate: 0.90, fxFlow: 0.60 },
+        dates: US_DATES,
+        closes: [357.61,362.66,364.54,354.99,350.36,352.81,349.57,355.10,351.19,343.64,355.14,362.51,375.81,376.51,360.14,361.54,354.73,357.31,346.25,344.33,328.75,334.59,334.37,337.80,323.24,321.68,329.17,342.33,351.81,345.00,326.08,322.23,332.13,325.48,291.53,293.69,319.48,331.98,345.22,364.36,347.01,333.40,341.60,354.05,346.65,304.41,313.55,301.08,300.86,312.24,324.30,341.86,340.36,344.08,317.18,310.22,312.04,316.37,322.66,350.80,348.12,349.95,360.68,389.05]
+      },
+      {
+        symbol: 'ARM', name: 'Arm Holdings', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: 'AI 팹리스', subRole: '모바일·AI 서버 칩 아키텍처 IP',
+        keywords: 'arm 암홀딩스 칩 ip ai 반도체',
+        per: 220.71, divYield: 0.00, high52: 452.61, low52: 100.02,
+        lastOhlc: { o: 181.90, h: 192.77, l: 181.22, c: 192.60 },
+        sens: { aiDemand: 1.40, geopolitics: 0.90, macroRate: 1.05, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [275.61,322.90,333.20,332.56,306.34,310.32,283.33,293.67,289.66,292.34,307.49,302.90,302.56,294.37,275.29,266.28,255.24,255.39,238.01,244.79,227.80,228.05,221.06,226.59,210.10,210.33,223.35,226.60,235.90,228.77,205.97,196.79,202.49,191.80,166.72,174.62,186.30,181.49,203.36,199.78,190.53,175.05,183.39,182.76,177.17,152.20,176.67,161.56,161.51,171.56,171.32,179.48,173.82,179.63,161.39,153.85,153.43,161.14,152.12,156.95,151.90,156.44,170.79,192.60]
+      },
+      {
+        symbol: 'QCOM', name: 'Qualcomm', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: 'AI 팹리스', subRole: '모바일 AP · 온디바이스 엣지 AI',
+        keywords: '퀄컴 qualcomm 스냅드래곤 엣지 ai 반도체',
+        per: 13.23, divYield: 2.19, high52: 259.92, low52: 121.99,
+        lastOhlc: { o: 161.97, h: 168.48, l: 161.25, c: 168.01 },
+        sens: { aiDemand: 0.90, geopolitics: 1.05, macroRate: 0.85, fxFlow: 0.60 },
+        dates: US_DATES,
+        closes: [177.72,194.23,198.27,197.24,194.26,201.97,187.48,184.10,184.04,182.09,184.87,180.79,181.03,177.12,176.01,175.50,174.43,176.86,172.62,178.40,172.11,173.53,175.71,177.96,172.83,175.91,179.60,184.17,182.97,185.41,164.79,162.08,164.43,173.19,156.75,165.41,171.47,173.53,176.57,177.14,172.47,168.52,166.67,159.81,162.01,149.94,165.38,164.96,168.66,179.44,170.73,170.67,166.60,169.03,161.97,155.93,156.70,160.97,151.96,155.65,148.35,145.98,157.21,168.01]
+      },
+      {
+        symbol: 'TSM', name: 'TSMC', market: 'US', exchange: 'NYSE', currency: 'USD',
+        sector: '반도체', chain: '파운드리', subRole: '글로벌 최선단 AI 칩 파운드리 1위',
+        keywords: 'tsmc 티에스엠씨 파운드리 대만 반도체',
+        per: 24.06, divYield: 1.25, high52: 487.47, low52: 281.75,
+        lastOhlc: { o: 344.81, h: 357.82, l: 343.60, c: 357.07 },
+        sens: { aiDemand: 1.25, geopolitics: 1.40, macroRate: 0.75, fxFlow: 0.85 },
+        dates: US_DATES,
+        closes: [434.67,445.14,452.00,446.57,451.15,450.61,452.88,456.94,456.19,459.20,472.78,485.80,482.30,472.20,457.99,453.31,444.35,445.12,430.00,422.25,412.61,420.22,425.08,431.89,412.35,418.51,424.37,436.87,439.51,431.81,406.13,398.63,404.80,395.75,353.10,375.44,388.62,396.48,413.35,405.49,398.73,373.45,359.69,362.62,352.09,318.71,363.60,349.20,342.34,353.67,365.37,378.32,370.61,376.05,358.41,340.80,337.64,341.43,324.26,330.97,323.20,317.41,333.40,357.07]
+      },
+      {
+        symbol: 'INTC', name: 'Intel', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: '파운드리', subRole: 'x86 CPU · 미국 IDM 파운드리',
+        keywords: '인텔 intel cpu 파운드리 반도체',
+        per: null, divYield: 0.00, high52: 142.34, low52: 34.95,
+        lastOhlc: { o: 54.93, h: 58.83, l: 54.87, c: 58.59 },
+        sens: { aiDemand: 0.70, geopolitics: 0.80, macroRate: 1.00, fxFlow: 0.55 },
+        dates: US_DATES,
+        closes: [108.60,121.78,123.86,122.60,127.39,123.00,116.03,115.93,120.23,120.00,119.33,116.19,112.50,113.12,107.08,104.70,101.35,102.81,98.12,95.37,89.85,92.03,91.69,92.96,85.49,86.96,90.47,93.74,95.53,92.07,65.76,59.97,60.55,58.27,52.25,56.28,59.37,58.13,62.50,61.20,59.66,55.47,55.17,54.67,55.72,51.28,59.66,54.80,54.47,57.84,59.20,62.54,60.50,63.06,58.51,55.64,55.35,57.55,53.28,54.65,51.86,51.32,53.65,58.59]
+      },
+      {
+        symbol: 'ASML', name: 'ASML', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: '장비·소부장', subRole: 'EUV 초미세 노광장비 독점',
+        keywords: 'asml euv 노광장비 반도체 장비',
+        per: 37.40, divYield: 0.67, high52: 1999.96, low52: 1035.15,
+        lastOhlc: { o: 1378.61, h: 1400.02, l: 1376.80, c: 1396.20 },
+        sens: { aiDemand: 1.15, geopolitics: 1.35, macroRate: 0.85, fxFlow: 0.75 },
+        dates: US_DATES,
+        closes: [1679.92,1711.32,1747.90,1744.61,1722.50,1743.94,1771.41,1834.39,1811.67,1808.49,1867.31,1859.86,1834.10,1804.96,1769.79,1780.34,1750.24,1717.76,1650.00,1657.44,1641.52,1647.12,1630.84,1676.69,1560.54,1571.80,1590.90,1635.57,1662.85,1675.70,1565.90,1526.14,1552.14,1496.30,1356.65,1424.75,1513.25,1507.85,1534.42,1497.12,1495.16,1406.79,1383.11,1395.27,1356.20,1266.22,1383.78,1336.06,1303.08,1328.90,1316.13,1332.50,1311.45,1368.22,1323.35,1333.57,1329.57,1309.24,1247.01,1313.11,1271.57,1271.99,1329.46,1396.20]
+      },
+      {
+        symbol: 'AMAT', name: 'Applied Materials', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: '장비·소부장', subRole: '글로벌 1위 전공정 증착·식각 장비',
+        keywords: '어플라이드머티어리얼즈 amat 전공정 반도체 장비',
+        per: 25.87, divYield: 0.65, high52: 739.67, low52: 252.23,
+        lastOhlc: { o: 320.01, h: 327.51, l: 317.77, c: 326.57 },
+        sens: { aiDemand: 1.20, geopolitics: 1.25, macroRate: 0.90, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [444.57,464.24,472.46,474.38,474.25,485.00,486.76,512.01,511.38,529.30,540.04,542.28,530.27,520.65,509.57,507.03,497.53,464.24,446.63,430.01,409.29,413.11,404.98,408.94,375.58,377.24,387.59,395.93,416.00,421.66,390.09,374.53,381.92,369.40,319.25,332.72,370.55,372.53,395.08,380.95,370.50,350.25,349.23,352.30,338.93,302.63,346.87,323.76,311.18,322.04,331.63,345.56,331.23,344.08,321.60,312.06,316.38,325.98,296.90,309.87,297.27,290.13,304.90,326.57]
+      },
+      {
+        symbol: 'LRCX', name: 'Lam Research', market: 'US', exchange: 'NASDAQ', currency: 'USD',
+        sector: '반도체', chain: '장비·소부장', subRole: 'HBM·3D NAND 식각(Etch) 핵심 장비',
+        keywords: '램리서치 lrcx 식각 장비 반도체',
+        per: 29.71, divYield: 0.66, high52: 438.50, low52: 162.00,
+        lastOhlc: { o: 195.48, h: 200.23, l: 194.24, c: 199.65 },
+        sens: { aiDemand: 1.25, geopolitics: 1.25, macroRate: 0.90, fxFlow: 0.65 },
+        dates: US_DATES,
+        closes: [288.11,302.28,310.96,307.28,307.16,315.21,314.47,323.86,328.51,340.10,347.49,345.80,333.89,329.51,320.59,318.84,309.56,301.11,286.92,277.46,263.94,272.20,263.45,260.81,230.15,230.10,237.50,240.85,253.82,254.39,239.11,227.56,230.72,221.43,185.20,200.44,221.31,222.39,235.88,233.78,225.92,210.83,210.69,211.67,203.68,183.27,209.76,196.16,185.01,192.69,198.08,207.14,199.11,210.94,196.50,190.42,188.97,191.72,177.87,182.15,174.49,171.27,184.87,199.65]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      selectedSymbol: '000660',
+      mode: 'forecast',         // 'forecast' | 'backtest'
+      timeframe: 'daily',       // 'daily' | 'monthly'
+      horizon: 12,              // daily trading days: 5, 10, 12, 20, 30
+      monthHorizon: 6,          // monthly: 1, 3, 6, 12
+      scheduleTab: 'daily',     // 'daily' | 'monthly'
+      cutoffIdx: 24,
+      model: 'ensemble',        // 'ensemble' | 'prophet' | 'ar'
+      usdInKrw: false,
+      chartType: 'candle',      // 'candle' | 'line'
+      marketFilter: 'KR',       // 'KR' | 'US' | 'ALL' (default KR, clean separation)
+      chainFilter: 'ALL',       // 'ALL' | 'AI 업체' | '램·메모리' | '반도체'
+      searchQuery: '',
+      sortBy: 'predDesc',
+      compareSymbol: 'NONE',
+      vars: {
+        aiDemand: 25,
+        geopolitics: -10,
+        macroRate: 10,
+        fxFlow: 15
+      }
+    };
+
+    const PRESETS = {
+      neutral: { aiDemand: 0, geopolitics: 0, macroRate: 0, fxFlow: 0 },
+      hbm_boom: { aiDemand: 80, geopolitics: 15, macroRate: 25, fxFlow: 65 },
+      export_ban: { aiDemand: -30, geopolitics: -85, macroRate: -25, fxFlow: -60 },
+      rate_cut: { aiDemand: 35, geopolitics: 10, macroRate: 85, fxFlow: 55 }
+    };
+
+    // =========================================================================
+    // 3. FORMATTING & DATE UTILITIES
+    // =========================================================================
+    function displayPrice(val, stock) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (stock.currency === 'KRW') {
+        return Math.round(val).toLocaleString('ko-KR') + '원';
+      }
+      if (state.usdInKrw) {
+        return Math.round(val * USD_KRW).toLocaleString('ko-KR') + '원';
+      }
+      return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function axisPrice(val, stock) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (stock.currency === 'KRW') {
+        return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (state.usdInKrw) {
+        return Math.round(val * USD_KRW).toLocaleString('ko-KR');
+      }
+      return '$' + val.toFixed(2);
+    }
+
+    function shortKoreanDate(iso) {
+      if (!iso) return '';
+      if (/^\d{4}-\d{2}$/.test(iso)) {
+        const [y, m] = iso.split('-');
+        return `${y}년 ${parseInt(m, 10)}월`;
+      }
+      const parts = iso.split('-');
+      if (parts.length < 3) return iso;
+      return `${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일`;
+    }
+
+    function addBusinessDays(isoDate, count) {
+      const result = [];
+      const d = new Date(isoDate + 'T12:00:00Z');
+      while (result.length < count) {
+        d.setUTCDate(d.getUTCDate() + 1);
+        const day = d.getUTCDay();
+        if (day !== 0 && day !== 6) {
+          result.push(d.toISOString().slice(0, 10));
+        }
+      }
+      return result;
+    }
+
+    function addMonths(isoDate, count) {
+      const result = [];
+      const parts = isoDate.split('-').map(Number);
+      let y = parts[0], m = parts[1];
+      for (let i = 1; i <= count; i++) {
+        m += 1;
+        if (m > 12) { m = 1; y += 1; }
+        result.push(`${y}-${String(m).padStart(2, '0')}`);
+      }
+      return result;
+    }
+
+    function getStock(sym) {
+      return STOCKS.find(s => s.symbol === sym) || STOCKS[0];
+    }
+
+    function pearsonCorr(a, b) {
+      const n = Math.min(a.length, b.length);
+      if (n < 3) return 0;
+      const xa = a.slice(a.length - n);
+      const xb = b.slice(b.length - n);
+      const ma = xa.reduce((s, v) => s + v, 0) / n;
+      const mb = xb.reduce((s, v) => s + v, 0) / n;
+      let num = 0, da = 0, db = 0;
+      for (let i = 0; i < n; i++) {
+        const va = xa[i] - ma;
+        const vb = xb[i] - mb;
+        num += va * vb;
+        da += va * va;
+        db += vb * vb;
+      }
+      const denom = Math.sqrt(da * db);
+      return denom > 0 ? num / denom : 0;
+    }
+
+    function buildCandles(stock, upToIndex) {
+      const closes = stock.closes.slice(0, upToIndex + 1);
+      const candles = [];
+      for (let i = 0; i < closes.length; i++) {
+        const c = closes[i];
+        if (i === stock.closes.length - 1 && stock.lastOhlc) {
+          candles.push({ o: stock.lastOhlc.o, h: stock.lastOhlc.h, l: stock.lastOhlc.l, c: stock.lastOhlc.c });
+          continue;
+        }
+        const o = i === 0 ? c * 0.996 : closes[i - 1];
+        const bodyHigh = Math.max(o, c);
+        const bodyLow = Math.min(o, c);
+        const range = Math.max(Math.abs(c - o) * 0.45, c * 0.006);
+        candles.push({ o, h: bodyHigh + range * 0.55, l: Math.max(0.01, bodyLow - range * 0.55), c });
+      }
+      return candles;
+    }
+
+    // =========================================================================
+    // 4. AI FORECASTING ENGINE — DAILY & MONTHLY (ALL 37 STOCKS)
+    // =========================================================================
+    function computeForecast(stock, mode, horizon, cutoffIdx, model, vars, timeframe = 'daily', monthHorizon = 6) {
+      const n = stock.closes.length;
+      const isMonthly = timeframe === 'monthly';
+      const effMode = isMonthly ? 'forecast' : mode;
+      const maxCutoff = Math.max(0, n - horizon - 1);
+      const effCutoff = effMode === 'backtest' ? Math.min(Math.max(0, cutoffIdx), maxCutoff) : n - 1;
+
+      const histCloses = stock.closes.slice(0, effCutoff + 1);
+      const basePrice = histCloses[histCloses.length - 1];
+      const baseDate = stock.dates[effCutoff];
+
+      const rets = [];
+      for (let i = 1; i < histCloses.length; i++) {
+        if (histCloses[i - 1] > 0) {
+          rets.push((histCloses[i] - histCloses[i - 1]) / histCloses[i - 1]);
+        }
+      }
+      const recentRets = rets.slice(-14);
+      const avgRet = recentRets.length ? recentRets.reduce((s, r) => s + r, 0) / recentRets.length : 0;
+      const variance = recentRets.length > 1
+        ? recentRets.reduce((s, r) => s + Math.pow(r - avgRet, 2), 0) / recentRets.length
+        : 0.00045;
+      const dailyVol = Math.min(Math.max(Math.sqrt(variance), 0.011), 0.048);
+
+      const sens = stock.sens || { aiDemand: 1, geopolitics: 1, macroRate: 1, fxFlow: 1 };
+      const socialScore = (
+        (vars.aiDemand / 100) * sens.aiDemand * 0.38 +
+        (vars.geopolitics / 100) * sens.geopolitics * 0.24 +
+        (vars.macroRate / 100) * sens.macroRate * 0.20 +
+        (vars.fxFlow / 100) * sens.fxFlow * 0.18
+      );
+
+      const emaWindow = histCloses.slice(-Math.min(20, histCloses.length));
+      const ema20 = emaWindow.reduce((s, v) => s + v, 0) / emaWindow.length;
+      const meanRevDaily = ((ema20 - basePrice) / Math.max(basePrice, 1)) * 0.06;
+
+      let dailyDrift = 0;
+      if (model === 'ensemble') {
+        dailyDrift = avgRet * 0.32 + meanRevDaily * 0.35 + socialScore * 0.0105;
+      } else if (model === 'prophet') {
+        const k = Math.min(15, histCloses.length);
+        const slope = k > 1 ? (histCloses[histCloses.length - 1] - histCloses[histCloses.length - k]) / (k * basePrice) : 0;
+        dailyDrift = slope * 0.42 + socialScore * 0.0115;
+      } else {
+        const lastRet = recentRets.length ? recentRets[recentRets.length - 1] : 0;
+        dailyDrift = lastRet * 0.18 + avgRet * 0.28 + socialScore * 0.0095;
+      }
+
+      dailyDrift = Math.max(-0.028, Math.min(0.028, dailyDrift));
+
+      let seed = 0;
+      for (let i = 0; i < stock.symbol.length; i++) seed += stock.symbol.charCodeAt(i) * (i + 3);
+
+      const predPrices = [];
+      const upperBand = [];
+      const lowerBand = [];
+      let predDates = [];
+      let actualFuture = [];
+
+      if (!isMonthly) {
+        let p = basePrice;
+        for (let step = 1; step <= horizon; step++) {
+          const decay = Math.pow(0.95, step - 1);
+          const wave = model === 'prophet'
+            ? Math.sin((step + (seed % 7)) * 0.72) * dailyVol * 0.42
+            : Math.sin((step + (seed % 11)) * 0.85) * dailyVol * 0.30 + Math.cos(step * 0.45 + seed) * dailyVol * 0.16;
+
+          const stepRet = dailyDrift * (0.65 + 0.35 * decay) + wave;
+          p = Math.max(basePrice * 0.35, p * (1 + stepRet));
+          predPrices.push(p);
+
+          const sigma = p * dailyVol * Math.sqrt(step) * 0.55;
+          upperBand.push(p + sigma);
+          lowerBand.push(Math.max(0.01, p - sigma));
+        }
+
+        predDates = effMode === 'backtest'
+          ? stock.dates.slice(effCutoff + 1, effCutoff + 1 + horizon)
+          : addBusinessDays(baseDate, horizon);
+
+        actualFuture = effMode === 'backtest'
+          ? stock.closes.slice(effCutoff + 1, effCutoff + 1 + horizon)
+          : [];
+      } else {
+        // Monthly prediction (1 ~ 12 months, each step = 1 month / 21 trading days with realistic damping)
+        const mid52 = ((stock.high52 || basePrice * 1.2) + (stock.low52 || basePrice * 0.8)) / 2;
+        const monthlyDriftBase = Math.max(-0.08, Math.min(0.09, dailyDrift * 7.2 + ((mid52 - basePrice) / Math.max(basePrice, 1)) * 0.04));
+        const monthlyVol = Math.min(0.18, dailyVol * Math.sqrt(21) * 0.65);
+
+        let p = basePrice;
+        for (let m = 1; m <= monthHorizon; m++) {
+          const decay = Math.pow(0.88, m - 1);
+          const cycle = Math.sin((m + (seed % 5)) * 0.95) * monthlyVol * 0.24;
+          const mRet = Math.max(-0.14, Math.min(0.16, monthlyDriftBase * (0.55 + 0.45 * decay) + cycle));
+          p = Math.max(basePrice * 0.30, p * (1 + mRet));
+          predPrices.push(p);
+
+          const sigma = p * monthlyVol * Math.sqrt(m) * 0.48;
+          upperBand.push(p + sigma);
+          lowerBand.push(Math.max(0.01, p - sigma));
+        }
+        predDates = addMonths(baseDate, monthHorizon);
+      }
+
+      const finalPred = predPrices[predPrices.length - 1];
+      const predChangePct = ((finalPred - basePrice) / basePrice) * 100;
+
+      let actualFinal = null;
+      let actualChangePct = null;
+      let errorPct = null;
+      let dirHit = null;
+
+      if (effMode === 'backtest' && actualFuture.length > 0) {
+        actualFinal = actualFuture[actualFuture.length - 1];
+        actualChangePct = ((actualFinal - basePrice) / basePrice) * 100;
+        errorPct = (Math.abs(finalPred - actualFinal) / Math.max(actualFinal, 0.0001)) * 100;
+        dirHit = (predChangePct >= 0 && actualChangePct >= 0) || (predChangePct < 0 && actualChangePct < 0);
+      }
+
+      let quickAcc = 0;
+      if (effMode === 'backtest' && errorPct !== null) {
+        quickAcc = Math.max(0, 100 - errorPct);
+      } else {
+        const btH = Math.min(12, Math.max(5, n - 5));
+        const btIdx = Math.max(0, n - btH - 1);
+        const btBase = stock.closes[btIdx];
+        const btActual = stock.closes[n - 1];
+        const btEst = btBase * Math.pow(1 + dailyDrift * 0.7, btH);
+        const btErr = (Math.abs(btEst - btActual) / Math.max(btActual, 0.0001)) * 100;
+        quickAcc = Math.max(0, Math.min(99.5, 100 - btErr));
+      }
+
+      return {
+        isMonthly,
+        effMode,
+        effCutoff,
+        baseDate,
+        basePrice,
+        targetDate: predDates[predDates.length - 1] || baseDate,
+        histDates: stock.dates.slice(0, effCutoff + 1),
+        histCloses,
+        predDates,
+        predPrices,
+        upperBand,
+        lowerBand,
+        actualFuture,
+        finalPred,
+        predChangePct,
+        actualFinal,
+        actualChangePct,
+        errorPct,
+        dirHit,
+        quickAcc,
+        dailyVol
+      };
+    }
+
+    // =========================================================================
+    // 5. CUSTOM HIGH-DPI CANVAS CHART RENDERERS
+    // =========================================================================
+    let neonChartPoints = [];
+    let candleChartPoints = [];
+
+    function setupCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function renderNeonChart(stock, res) {
+      const canvas = document.getElementById('neon-chart');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const contextLen = Math.min(24, res.histCloses.length);
+      const startHist = res.histCloses.length - contextLen;
+      const histSlice = res.histCloses.slice(startHist);
+      const histDatesSlice = res.histDates.slice(startHist);
+
+      const allDates = [...histDatesSlice, ...res.predDates];
+      const actualSeries = res.effMode === 'backtest'
+        ? [...histSlice, ...res.actualFuture]
+        : [...histSlice, ...res.predPrices.map(() => null)];
+
+      const predSeries = [
+        ...histSlice.slice(0, -1).map(() => null),
+        histSlice[histSlice.length - 1],
+        ...res.predPrices
+      ];
+
+      let compSeries = null;
+      const corrBadge = document.getElementById('corr-badge');
+      if (state.compareSymbol !== 'NONE' && state.compareSymbol !== stock.symbol) {
+        const comp = getStock(state.compareSymbol);
+        const corr = pearsonCorr(stock.closes, comp.closes);
+        corrBadge.classList.remove('hidden');
+        corrBadge.textContent = `${comp.name}(${comp.symbol}) 대비 3개월 상관계수: ${corr.toFixed(2)} (${corr >= 0.7 ? '강한 동조화' : corr >= 0.4 ? '중간 동조화' : '약한 동조화'})`;
+
+        const compLen = actualSeries.filter(v => v !== null).length;
+        const compSlice = comp.closes.slice(Math.max(0, comp.closes.length - compLen));
+        const anchor = compSlice[0] || 1;
+        const baseAnchor = histSlice[0] || 1;
+        compSeries = allDates.map((_, idx) => idx < compSlice.length ? (compSlice[idx] / anchor) * baseAnchor : null);
+      } else {
+        corrBadge.classList.add('hidden');
+      }
+
+      const validVals = [...actualSeries, ...predSeries, ...(compSeries || [])].filter(v => v !== null && !isNaN(v));
+      const minV = Math.min(...validVals) * 0.96;
+      const maxV = Math.max(...validVals) * 1.04;
+      const span = Math.max(maxV - minV, 1e-6);
+
+      const padL = 14, padR = 62, padT = 16, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const totalPts = Math.max(allDates.length, 2);
+
+      const xAt = i => padL + (i / (totalPts - 1)) * plotW;
+      const yAt = v => padT + (1 - (v - minV) / span) * plotH;
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+
+        const labelVal = maxV - (g / 4) * span;
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(stock.currency === 'KRW' ? Math.round(labelVal).toLocaleString() : labelVal.toFixed(1), w - padR + 6, gy + 3);
+      }
+
+      const cutX = xAt(histSlice.length - 1);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(cutX, padT);
+      ctx.lineTo(cutX, h - padB);
+      ctx.stroke();
+      ctx.restore();
+
+      const actualValidPts = [];
+      for (let i = 0; i < actualSeries.length; i++) {
+        if (actualSeries[i] !== null) actualValidPts.push({ x: xAt(i), y: yAt(actualSeries[i]) });
+      }
+      if (actualValidPts.length > 1) {
+        const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+        grad.addColorStop(0, 'rgba(14, 165, 233, 0.42)');
+        grad.addColorStop(1, 'rgba(6, 78, 130, 0.02)');
+        ctx.beginPath();
+        ctx.moveTo(actualValidPts[0].x, h - padB);
+        actualValidPts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.lineTo(actualValidPts[actualValidPts.length - 1].x, h - padB);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = 'rgba(34, 211, 238, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        actualValidPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (compSeries) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        let started = false;
+        compSeries.forEach((v, i) => {
+          if (v === null) return;
+          if (!started) { ctx.moveTo(xAt(i), yAt(v)); started = true; }
+          else ctx.lineTo(xAt(i), yAt(v));
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]);
+      ctx.shadowColor = 'rgba(52, 211, 153, 0.7)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      let pStart = false;
+      predSeries.forEach((v, i) => {
+        if (v === null) return;
+        if (!pStart) { ctx.moveTo(xAt(i), yAt(v)); pStart = true; }
+        else ctx.lineTo(xAt(i), yAt(v));
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      const lastIdx = totalPts - 1;
+      const endX = xAt(lastIdx);
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(endX, padT);
+      ctx.lineTo(endX, h - padB);
+      ctx.stroke();
+      ctx.restore();
+
+      const predEndY = yAt(res.finalPred);
+      ctx.beginPath();
+      ctx.arc(endX, predEndY, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#064e3b';
+      ctx.stroke();
+
+      if (res.effMode === 'backtest' && res.actualFinal !== null) {
+        const actEndY = yAt(res.actualFinal);
+        ctx.beginPath();
+        ctx.arc(endX, actEndY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#bfdbfe';
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const tickIdxs = [0, Math.floor((histSlice.length - 1) / 2), histSlice.length - 1, totalPts - 1];
+      const seen = new Set();
+      tickIdxs.forEach(ti => {
+        if (ti < 0 || ti >= allDates.length || seen.has(ti)) return;
+        seen.add(ti);
+        const lbl = allDates[ti].length === 7 ? allDates[ti] : allDates[ti].slice(5);
+        ctx.fillText(lbl, xAt(ti), h - 8);
+      });
+
+      neonChartPoints = allDates.map((d, i) => ({
+        x: xAt(i),
+        date: d,
+        actual: actualSeries[i],
+        pred: predSeries[i]
+      }));
+    }
+
+    function renderCandleChart(stock, res) {
+      const canvas = document.getElementById('candle-chart');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const histCount = Math.min(18, res.histCloses.length);
+      const startIdx = res.histCloses.length - histCount;
+      const fullCandles = buildCandles(stock, res.effCutoff);
+      const candles = fullCandles.slice(startIdx);
+      const histDates = res.histDates.slice(startIdx);
+
+      const totalSteps = candles.length + res.predPrices.length;
+      const allDates = [...histDates, ...res.predDates];
+
+      const minList = [...candles.map(c => c.l), ...res.lowerBand, ...res.predPrices];
+      const maxList = [...candles.map(c => c.h), ...res.upperBand, ...res.predPrices];
+      const minV = Math.min(...minList) * 0.96;
+      const maxV = Math.max(...maxList) * 1.04;
+      const span = Math.max(maxV - minV, 1e-6);
+
+      const padL = 12, padR = 112, padT = 18, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const stepW = plotW / Math.max(totalSteps, 2);
+
+      const xAt = i => padL + (i + 0.5) * stepW;
+      const yAt = v => padT + (1 - (v - minV) / span) * plotH;
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+
+        const gv = maxV - (g / 4) * span;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(axisPrice(gv, stock), w - padR + 8, gy + 3);
+      }
+
+      if (state.chartType === 'candle') {
+        const bw = Math.max(4, Math.min(11, stepW * 0.62));
+        candles.forEach((c, i) => {
+          const cx = xAt(i);
+          const isUp = c.c >= c.o;
+          const color = isUp ? '#b91c1c' : '#1e3a8a';
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 1.4;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, yAt(c.h));
+          ctx.lineTo(cx, yAt(c.l));
+          ctx.stroke();
+
+          const yTop = yAt(Math.max(c.o, c.c));
+          const yBot = yAt(Math.min(c.o, c.c));
+          const bodyH = Math.max(2, yBot - yTop);
+          ctx.fillRect(cx - bw / 2, yTop, bw, bodyH);
+        });
+      } else {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        candles.forEach((c, i) => {
+          const cx = xAt(i), cy = yAt(c.c);
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+      }
+
+      const lastCandleIdx = candles.length - 1;
+      ctx.beginPath();
+      ctx.moveTo(xAt(lastCandleIdx), yAt(res.basePrice));
+      res.upperBand.forEach((v, i) => ctx.lineTo(xAt(lastCandleIdx + 1 + i), yAt(v)));
+      for (let i = res.lowerBand.length - 1; i >= 0; i--) {
+        ctx.lineTo(xAt(lastCandleIdx + 1 + i), yAt(res.lowerBand[i]));
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.13)';
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xAt(lastCandleIdx), yAt(res.basePrice));
+      res.predPrices.forEach((v, i) => ctx.lineTo(xAt(lastCandleIdx + 1 + i), yAt(v)));
+      ctx.stroke();
+      ctx.restore();
+
+      const baseY = yAt(res.basePrice);
+      const predY = yAt(res.finalPred);
+
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = 'rgba(153, 27, 27, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(padL, baseY);
+      ctx.lineTo(w - padR, baseY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.6)';
+      ctx.beginPath();
+      ctx.moveTo(padL, predY);
+      ctx.lineTo(w - padR, predY);
+      ctx.stroke();
+      ctx.restore();
+
+      let drawBaseY = baseY;
+      let drawPredY = predY;
+      if (Math.abs(drawBaseY - drawPredY) < 26) {
+        if (drawBaseY <= drawPredY) {
+          drawBaseY = Math.max(padT + 12, drawBaseY - 12);
+          drawPredY = Math.min(h - padB - 12, drawPredY + 14);
+        } else {
+          drawPredY = Math.max(padT + 12, drawPredY - 12);
+          drawBaseY = Math.min(h - padB - 12, drawBaseY + 14);
+        }
+      }
+
+      const badgeX = w - padR + 5;
+      const badgeW = padR - 10;
+      drawRoundedRect(ctx, badgeX, drawBaseY - 11, badgeW, 22, 5);
+      ctx.fillStyle = '#991b1b';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(axisPrice(res.basePrice, stock), badgeX + badgeW / 2, drawBaseY + 3.5);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(34, 211, 238, 0.85)';
+      ctx.shadowBlur = 10;
+      drawRoundedRect(ctx, badgeX, drawPredY - 11, badgeW, 22, 5);
+      ctx.fillStyle = '#0369a1';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#22d3ee';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(axisPrice(res.finalPred, stock), badgeX + badgeW / 2, drawPredY + 3.5);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const xTicks = [0, lastCandleIdx, totalSteps - 1];
+      const xSeen = new Set();
+      xTicks.forEach(ti => {
+        if (ti < 0 || ti >= allDates.length || xSeen.has(ti)) return;
+        xSeen.add(ti);
+        const lbl = allDates[ti].length === 7 ? allDates[ti] : allDates[ti].slice(5);
+        ctx.fillText(lbl, xAt(ti), h - 8);
+      });
+
+      candleChartPoints = allDates.map((d, i) => {
+        if (i < candles.length) {
+          return { x: xAt(i), date: d, type: 'actual', price: candles[i].c, ohlc: candles[i] };
+        }
+        const pi = i - candles.length;
+        return { x: xAt(i), date: d, type: 'pred', price: res.predPrices[pi] };
+      });
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function buildSparklineSVG(res) {
+      const hist = res.histCloses.slice(-14);
+      const pred = res.predPrices.slice(0, 8);
+      const all = [...hist, ...pred];
+      const minV = Math.min(...all);
+      const maxV = Math.max(...all);
+      const span = Math.max(maxV - minV, 1e-6);
+      const w = 74, h = 24;
+      const total = Math.max(all.length - 1, 1);
+
+      const pt = (v, idx) => `${((idx / total) * w).toFixed(1)},${(h - 2 - ((v - minV) / span) * (h - 4)).toFixed(1)}`;
+      const histPts = hist.map((v, i) => pt(v, i)).join(' ');
+      const predPts = [hist[hist.length - 1], ...pred].map((v, i) => pt(v, hist.length - 1 + i)).join(' ');
+      const predColor = res.predChangePct >= 0 ? '#34d399' : '#fb7185';
+
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="shrink-0 overflow-visible">
+        <polyline fill="none" stroke="#38bdf8" stroke-width="1.5" points="${histPts}" />
+        <polyline fill="none" stroke="${predColor}" stroke-width="1.7" stroke-dasharray="2.5 2" points="${predPts}" />
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 6. DAILY & MONTHLY SCHEDULE TABLE RENDERER
+    // =========================================================================
+    function getSignalBadge(pct) {
+      if (pct >= 8) return '<span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">강한 상승</span>';
+      if (pct >= 1.5) return '<span class="rounded-full bg-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-300">완만 상승</span>';
+      if (pct > -1.5) return '<span class="rounded-full bg-slate-700/80 px-2 py-0.5 text-[10px] font-bold text-slate-300">중립·보합</span>';
+      if (pct > -8) return '<span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">조정 주의</span>';
+      return '<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">하락 경계</span>';
+    }
+
+    function renderScheduleTable(stock) {
+      const tabDaily = document.getElementById('sched-tab-daily');
+      const tabMonthly = document.getElementById('sched-tab-monthly');
+      tabDaily.className = state.scheduleTab === 'daily'
+        ? 'rounded-md bg-cyan-500 px-2.5 py-1 font-bold text-slate-950 transition'
+        : 'rounded-md px-2.5 py-1 font-bold text-slate-400 hover:text-white transition';
+      tabMonthly.className = state.scheduleTab === 'monthly'
+        ? 'rounded-md bg-cyan-500 px-2.5 py-1 font-bold text-slate-950 transition'
+        : 'rounded-md px-2.5 py-1 font-bold text-slate-400 hover:text-white transition';
+
+      document.getElementById('schedule-title').textContent =
+        `${stock.name} (${stock.symbol}) ${state.scheduleTab === 'daily' ? '일별' : '월별'} AI 예측 목록`;
+
+      const schedRes = state.scheduleTab === 'daily'
+        ? computeForecast(stock, 'forecast', Math.max(state.horizon, 20), state.cutoffIdx, state.model, state.vars, 'daily', 12)
+        : computeForecast(stock, 'forecast', 12, state.cutoffIdx, state.model, state.vars, 'monthly', 12);
+
+      const tbody = document.getElementById('schedule-tbody');
+      tbody.innerHTML = schedRes.predDates.map((dt, idx) => {
+        const pred = schedRes.predPrices[idx];
+        const low = schedRes.lowerBand[idx];
+        const high = schedRes.upperBand[idx];
+        const pct = ((pred - schedRes.basePrice) / schedRes.basePrice) * 100;
+        const pctCls = pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const stepLabel = state.scheduleTab === 'daily' ? `+${idx + 1}거래일` : `+${idx + 1}개월`;
+        const isCurrentTarget = (state.scheduleTab === 'daily' && state.timeframe === 'daily' && idx + 1 === state.horizon) ||
+                                (state.scheduleTab === 'monthly' && state.timeframe === 'monthly' && idx + 1 === state.monthHorizon);
+
+        return `
+          <tr class="${isCurrentTarget ? 'bg-cyan-500/15' : 'hover:bg-slate-800/40'}">
+            <td class="px-3 py-2 font-mono text-[11px] font-bold ${isCurrentTarget ? 'text-cyan-300' : 'text-slate-400'}">${stepLabel}</td>
+            <td class="px-3 py-2 font-mono text-slate-200">${dt}</td>
+            <td class="px-3 py-2 text-right font-bold text-white">${displayPrice(pred, stock)}</td>
+            <td class="px-3 py-2 text-right font-bold ${pctCls}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</td>
+            <td class="hidden px-3 py-2 text-right font-mono text-[11px] text-slate-400 sm:table-cell">${displayPrice(low, stock)} ~ ${displayPrice(high, stock)}</td>
+            <td class="px-3 py-2 text-center">${getSignalBadge(pct)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. MAIN RENDER PIPELINE
+    // =========================================================================
+    let latestResults = [];
+
+    function syncCompareDropdown(selStock) {
+      const select = document.getElementById('compare-select');
+      const prev = state.compareSymbol;
+      const peers = STOCKS.filter(s => s.symbol !== selStock.symbol);
+      const sameMarket = peers.filter(s => s.market === selStock.market);
+      const otherMarket = peers.filter(s => s.market !== selStock.market);
+
+      const opts = [
+        `<option value="NONE">비교 없음</option>`,
+        `<optgroup label="${selStock.market === 'KR' ? '국장 주요 종목' : '미장 주요 종목'}">`,
+        ...sameMarket.map(s => `<option value="${s.symbol}">${s.name} (${s.symbol})</option>`),
+        `</optgroup>`,
+        `<optgroup label="${selStock.market === 'KR' ? '미장 주요 종목' : '국장 주요 종목'}">`,
+        ...otherMarket.map(s => `<option value="${s.symbol}">${s.name} (${s.symbol})</option>`),
+        `</optgroup>`
+      ];
+      select.innerHTML = opts.join('');
+      select.value = peers.some(p => p.symbol === prev) ? prev : 'NONE';
+      state.compareSymbol = select.value;
+    }
+
+    function renderAll() {
+      const results = STOCKS.map(stock => ({
+        stock,
+        res: computeForecast(stock, state.mode, state.horizon, state.cutoffIdx, state.model, state.vars, state.timeframe, state.monthHorizon)
+      }));
+      latestResults = results;
+
+      // Top Dedicated Market Board Buttons
+      document.querySelectorAll('.board-btn').forEach(btn => {
+        const active = btn.dataset.board === state.marketFilter;
+        if (btn.dataset.board === 'KR') {
+          btn.className = active
+            ? 'board-btn flex items-center justify-between rounded-2xl border-2 border-rose-400 bg-rose-500/15 p-3.5 text-left shadow-lg shadow-rose-500/10 transition'
+            : 'board-btn flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left hover:border-slate-700 transition';
+        } else if (btn.dataset.board === 'US') {
+          btn.className = active
+            ? 'board-btn flex items-center justify-between rounded-2xl border-2 border-sky-400 bg-sky-500/15 p-3.5 text-left shadow-lg shadow-sky-500/10 transition'
+            : 'board-btn flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left hover:border-slate-700 transition';
+        } else {
+          btn.className = active
+            ? 'board-btn flex items-center justify-between rounded-2xl border-2 border-cyan-400 bg-cyan-500/15 p-3.5 text-left shadow-lg shadow-cyan-500/10 transition'
+            : 'board-btn flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left hover:border-slate-700 transition';
+        }
+      });
+
+      // Mode & Timeframe Controls Styling
+      const mFore = document.getElementById('mode-forecast');
+      const mBack = document.getElementById('mode-backtest');
+      const effMode = state.timeframe === 'monthly' ? 'forecast' : state.mode;
+      if (effMode === 'forecast') {
+        mFore.className = 'rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow transition';
+        mBack.className = 'rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('backtest-bar').classList.add('hidden');
+      } else {
+        mBack.className = 'rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow transition';
+        mFore.className = 'rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('backtest-bar').classList.remove('hidden');
+      }
+
+      const tfDaily = document.getElementById('tf-daily');
+      const tfMonthly = document.getElementById('tf-monthly');
+      const dailyGrp = document.getElementById('daily-horizon-group');
+      const monthlyGrp = document.getElementById('monthly-horizon-group');
+      if (state.timeframe === 'daily') {
+        tfDaily.className = 'rounded-md bg-cyan-500 px-2.5 py-1 text-xs font-bold text-slate-950 transition';
+        tfMonthly.className = 'rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+        dailyGrp.classList.remove('hidden');
+        dailyGrp.classList.add('flex');
+        monthlyGrp.classList.add('hidden');
+        monthlyGrp.classList.remove('flex');
+      } else {
+        tfMonthly.className = 'rounded-md bg-cyan-500 px-2.5 py-1 text-xs font-bold text-slate-950 transition';
+        tfDaily.className = 'rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+        monthlyGrp.classList.remove('hidden');
+        monthlyGrp.classList.add('flex');
+        dailyGrp.classList.add('hidden');
+        dailyGrp.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.horizon-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.horizon, 10) === state.horizon;
+        btn.className = active
+          ? 'horizon-btn rounded-md bg-cyan-500 px-2.5 py-1 text-xs font-bold text-slate-950 transition'
+          : 'horizon-btn rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+      document.querySelectorAll('.mhorizon-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.mhorizon, 10) === state.monthHorizon;
+        btn.className = active
+          ? 'mhorizon-btn rounded-md bg-cyan-500 px-2.5 py-1 text-xs font-bold text-slate-950 transition'
+          : 'mhorizon-btn rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+
+      document.getElementById('krw-toggle-label').textContent = state.usdInKrw ? '미장: 원화 환산 (₩)' : '미장: USD ($)';
+
+      const btnCandle = document.getElementById('btn-chart-candle');
+      const btnLine = document.getElementById('btn-chart-line');
+      btnCandle.className = state.chartType === 'candle'
+        ? 'rounded-md bg-slate-900 px-2.5 py-1 text-xs font-bold text-white transition'
+        : 'rounded-md bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-300 transition';
+      btnLine.className = state.chartType === 'line'
+        ? 'rounded-md bg-slate-900 px-2.5 py-1 text-xs font-bold text-white transition'
+        : 'rounded-md bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-300 transition';
+
+      // Sector & Market KPIs
+      const krList = results.filter(r => r.stock.market === 'KR');
+      const usList = results.filter(r => r.stock.market === 'US');
+      const krAvg = krList.length ? krList.reduce((s, r) => s + r.res.predChangePct, 0) / krList.length : 0;
+      const usAvg = usList.length ? usList.reduce((s, r) => s + r.res.predChangePct, 0) / usList.length : 0;
+      const krUp = krList.filter(r => r.res.predChangePct >= 0).length;
+      const usUp = usList.filter(r => r.res.predChangePct >= 0).length;
+
+      document.getElementById('kpi-kr-count').textContent = `KRX ${krList.length}종목`;
+      document.getElementById('kpi-us-count').textContent = `US ${usList.length}종목`;
+
+      document.getElementById('kpi-card-kr').className = state.marketFilter === 'KR'
+        ? 'rounded-2xl border border-rose-400/60 bg-slate-900/90 p-3.5 transition'
+        : 'rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 transition';
+      document.getElementById('kpi-card-us').className = state.marketFilter === 'US'
+        ? 'rounded-2xl border border-sky-400/60 bg-slate-900/90 p-3.5 transition'
+        : 'rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 transition';
+
+      const kpiKr = document.getElementById('kpi-kr-avg');
+      kpiKr.textContent = `${krAvg >= 0 ? '+' : ''}${krAvg.toFixed(2)}%`;
+      kpiKr.className = `mt-1.5 text-xl font-extrabold tracking-tight ${krAvg >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-kr-sub').textContent = `상승 ${krUp} · 하락 ${krList.length - krUp} (${state.timeframe === 'monthly' ? state.monthHorizon + '개월' : state.horizon + '일'})`;
+
+      const kpiUs = document.getElementById('kpi-us-avg');
+      kpiUs.textContent = `${usAvg >= 0 ? '+' : ''}${usAvg.toFixed(2)}%`;
+      kpiUs.className = `mt-1.5 text-xl font-extrabold tracking-tight ${usAvg >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-us-sub').textContent = `상승 ${usUp} · 하락 ${usList.length - usUp} (${state.timeframe === 'monthly' ? state.monthHorizon + '개월' : state.horizon + '일'})`;
+
+      const activePool = state.marketFilter === 'ALL' ? results : results.filter(r => r.stock.market === state.marketFilter);
+      const topPick = [...activePool].sort((a, b) => b.res.predChangePct - a.res.predChangePct)[0];
+      if (topPick) {
+        document.getElementById('kpi-top-label').textContent =
+          state.marketFilter === 'KR' ? '국장 AI 최선호 예측' : state.marketFilter === 'US' ? '미장 AI 최선호 예측' : '글로벌 AI 최선호 예측';
+        document.getElementById('kpi-top-stock').textContent = `${topPick.stock.name} (${topPick.res.predChangePct >= 0 ? '+' : ''}${topPick.res.predChangePct.toFixed(1)}%)`;
+        document.getElementById('kpi-top-sub').textContent = `${topPick.stock.exchange} · ${topPick.stock.sector} (${topPick.stock.chain})`;
+      }
+
+      const avgAcc = activePool.reduce((s, r) => s + r.res.quickAcc, 0) / Math.max(activePool.length, 1);
+      const hitCount = effMode === 'backtest' ? activePool.filter(r => r.res.dirHit).length : null;
+      document.getElementById('kpi-acc-val').textContent = `${avgAcc.toFixed(1)}%`;
+      document.getElementById('kpi-acc-sub').textContent = effMode === 'backtest'
+        ? `방향 적중 ${hitCount}/${activePool.length}종목 · 환율 ₩${USD_KRW.toLocaleString()}`
+        : `평균 정밀도 · 환율 ₩${USD_KRW.toLocaleString()}`;
+
+      // Selected Stock
+      const selectedObj = results.find(r => r.stock.symbol === state.selectedSymbol) || results[0];
+      const sel = selectedObj.stock;
+      const selRes = selectedObj.res;
+
+      syncCompareDropdown(sel);
+
+      const slider = document.getElementById('cutoff-slider');
+      const maxCut = Math.max(0, sel.closes.length - state.horizon - 1);
+      slider.max = String(maxCut);
+      if (state.cutoffIdx > maxCut) state.cutoffIdx = maxCut;
+      slider.value = String(state.cutoffIdx);
+      document.getElementById('cutoff-date-badge').textContent = selRes.baseDate;
+      document.getElementById('target-date-badge').textContent = selRes.targetDate;
+
+      const mBadge = document.getElementById('sel-market-badge');
+      mBadge.textContent = sel.exchange;
+      mBadge.className = sel.market === 'KR'
+        ? 'rounded-lg bg-rose-500/20 px-2 py-1 text-xs font-extrabold text-rose-300'
+        : 'rounded-lg bg-sky-500/20 px-2 py-1 text-xs font-extrabold text-sky-300';
+
+      document.getElementById('sel-name').textContent = sel.name;
+      document.getElementById('sel-symbol').textContent = sel.symbol;
+      document.getElementById('sel-chain').textContent = `${sel.sector} · ${sel.subRole}`;
+      document.getElementById('sel-meta').textContent = `PER ${sel.per ? sel.per.toFixed(2) : 'N/A'} · 52주 최고 ${displayPrice(sel.high52, sel)} · 52주 최저 ${displayPrice(sel.low52, sel)}`;
+
+      // Neon Comparison Card
+      document.getElementById('neon-date-pill').textContent = shortKoreanDate(selRes.targetDate);
+      document.getElementById('neon-pred-val').textContent = displayPrice(selRes.finalPred, sel);
+
+      if (selRes.effMode === 'backtest' && selRes.actualFinal !== null) {
+        document.getElementById('neon-panel-subtitle').textContent = `${sel.name} 백테스트: 실제 주가 vs AI 예측`;
+        document.getElementById('neon-pred-label').textContent = 'AI 트레이더 예측';
+        document.getElementById('neon-actual-label').textContent = '실제 금액';
+        document.getElementById('neon-actual-val').textContent = displayPrice(selRes.actualFinal, sel);
+        document.getElementById('neon-diff-line').textContent =
+          `오차율 ${selRes.errorPct.toFixed(2)}% · ${selRes.dirHit ? (selRes.actualChangePct >= 0 ? '상승 방향 적중 ✓' : '하락 방향 적중 ✓') : '방향 불일치'}`;
+      } else if (selRes.isMonthly) {
+        document.getElementById('neon-panel-subtitle').textContent = `${sel.name} 향후 ${state.monthHorizon}개월 월별 AI 예측`;
+        document.getElementById('neon-pred-label').textContent = `${state.monthHorizon}개월 후 AI 예측`;
+        document.getElementById('neon-actual-label').textContent = '최신 종가';
+        document.getElementById('neon-actual-val').textContent = displayPrice(selRes.basePrice, sel);
+        document.getElementById('neon-diff-line').textContent =
+          `예상 변동률 ${selRes.predChangePct >= 0 ? '+' : ''}${selRes.predChangePct.toFixed(2)}% (목표월 ${selRes.targetDate})`;
+      } else {
+        document.getElementById('neon-panel-subtitle').textContent = `${sel.name} 향후 ${state.horizon}거래일 일별 AI 예측`;
+        document.getElementById('neon-pred-label').textContent = `${state.horizon}일 후 AI 예측`;
+        document.getElementById('neon-actual-label').textContent = '최신 종가';
+        document.getElementById('neon-actual-val').textContent = displayPrice(selRes.basePrice, sel);
+        document.getElementById('neon-diff-line').textContent =
+          `예상 변동률 ${selRes.predChangePct >= 0 ? '+' : ''}${selRes.predChangePct.toFixed(2)}% (일간 변동성 ${(selRes.dailyVol * 100).toFixed(1)}%)`;
+      }
+
+      document.getElementById('light-chart-desc').textContent = selRes.isMonthly
+        ? `실제 일봉 캔들 → 향후 ${state.monthHorizon}개월 월별 AI 점선 예측`
+        : `실제 일봉 캔들 → 향후 ${state.horizon}거래일 일별 AI 점선 예측`;
+
+      renderNeonChart(sel, selRes);
+      renderCandleChart(sel, selRes);
+      renderScheduleTable(sel);
+      renderScreener(results);
+    }
+
+    function getFilteredResults(results) {
+      const q = state.searchQuery.trim().toLowerCase();
+      let filtered = results.filter(({ stock }) => {
+        if (state.marketFilter !== 'ALL' && stock.market !== state.marketFilter) return false;
+        if (state.chainFilter !== 'ALL' && stock.sector !== state.chainFilter) return false;
+        if (q) {
+          const hay = `${stock.name} ${stock.symbol} ${stock.sector} ${stock.chain} ${stock.subRole} ${stock.keywords || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortBy === 'predDesc') return b.res.predChangePct - a.res.predChangePct;
+        if (state.sortBy === 'predAsc') return a.res.predChangePct - b.res.predChangePct;
+        if (state.sortBy === 'accDesc') return b.res.quickAcc - a.res.quickAcc;
+        return a.stock.name.localeCompare(b.stock.name, 'ko');
+      });
+      return filtered;
+    }
+
+    function renderScreener(results) {
+      document.getElementById('screener-title').textContent =
+        state.marketFilter === 'KR' ? '국장(KRX) AI 일괄 예측 스캐너'
+          : state.marketFilter === 'US' ? '미장(US) AI 일괄 예측 스캐너'
+          : '국장·미장 통합 AI 예측 스캐너';
+
+      document.querySelectorAll('.market-tab').forEach(btn => {
+        const active = btn.dataset.market === state.marketFilter;
+        btn.className = active
+          ? 'market-tab rounded-md bg-cyan-500 px-2.5 py-1 font-bold text-slate-950 transition'
+          : 'market-tab rounded-md px-2.5 py-1 font-bold text-slate-400 hover:text-white transition';
+      });
+      document.querySelectorAll('.chain-pill').forEach(btn => {
+        const active = btn.dataset.chain === state.chainFilter;
+        btn.className = active
+          ? 'chain-pill rounded-full border border-cyan-400 bg-cyan-500/20 px-2.5 py-1 text-[11px] font-bold text-cyan-200 transition'
+          : 'chain-pill rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-400 hover:border-slate-500 hover:text-slate-200 transition';
+      });
+
+      const filtered = getFilteredResults(results);
+      document.getElementById('stock-count-badge').textContent = `${filtered.length}종목`;
+      const container = document.getElementById('stock-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">조건에 맞는 종목이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ stock, res }) => {
+        const isSel = stock.symbol === state.selectedSymbol;
+        const pctColor = res.predChangePct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const pctSign = res.predChangePct >= 0 ? '+' : '';
+        const marketChip = stock.market === 'KR'
+          ? '<span class="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">국장</span>'
+          : '<span class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">미장</span>';
+
+        const sectorColor = stock.sector === 'AI 업체'
+          ? 'text-indigo-300'
+          : stock.sector === '램·메모리'
+            ? 'text-emerald-300'
+            : 'text-cyan-300';
+
+        const accBadge = res.effMode === 'backtest' && res.errorPct !== null
+          ? `<span class="text-[10px] ${res.dirHit ? 'text-cyan-300' : 'text-amber-300'}">오차 ${res.errorPct.toFixed(1)}% ${res.dirHit ? '✓' : ''}</span>`
+          : `<span class="text-[10px] text-slate-400">정확도 ${res.quickAcc.toFixed(0)}%</span>`;
+
+        return `
+          <button type="button" data-select-symbol="${stock.symbol}" class="stock-row flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition ${isSel ? 'bg-cyan-500/15 border-l-4 border-l-cyan-400' : 'hover:bg-slate-800/60'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                ${marketChip}
+                <span class="truncate text-sm font-bold text-white">${stock.name}</span>
+                <span class="font-mono text-[11px] text-slate-400">${stock.symbol}</span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                <span class="font-semibold ${sectorColor}">${stock.sector}</span>
+                <span>·</span>
+                <span class="truncate max-w-[140px]">${stock.chain}</span>
+                <span>·</span>
+                ${accBadge}
+              </div>
+            </div>
+            ${buildSparklineSVG(res)}
+            <div class="min-w-[94px] shrink-0 text-right">
+              <div class="text-xs font-extrabold text-white">${displayPrice(res.finalPred, stock)}</div>
+              <div class="text-xs font-bold ${pctColor}">${pctSign}${res.predChangePct.toFixed(2)}%</div>
+              <div class="text-[10px] text-slate-500">기준 ${displayPrice(res.basePrice, stock)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. HOVER TOOLTIPS FOR BOTH CANVASES
+    // =========================================================================
+    function attachCanvasTooltips() {
+      const neonCanvas = document.getElementById('neon-chart');
+      const neonTip = document.getElementById('neon-tooltip');
+      neonCanvas.addEventListener('mousemove', e => {
+        if (!neonChartPoints.length) return;
+        const rect = neonCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let closest = neonChartPoints[0], best = Infinity;
+        for (const pt of neonChartPoints) {
+          const d = Math.abs(pt.x - mx);
+          if (d < best) { best = d; closest = pt; }
+        }
+        const stock = getStock(state.selectedSymbol);
+        let html = `<div class="font-mono text-[11px] font-bold text-cyan-300">${closest.date}</div>`;
+        if (closest.actual !== null) html += `<div>실제: <strong>${displayPrice(closest.actual, stock)}</strong></div>`;
+        if (closest.pred !== null) html += `<div class="text-emerald-300">AI 예측: <strong>${displayPrice(closest.pred, stock)}</strong></div>`;
+        neonTip.innerHTML = html;
+        neonTip.classList.remove('hidden');
+        neonTip.style.left = Math.min(rect.width - 150, Math.max(8, closest.x + 10)) + 'px';
+        neonTip.style.top = '12px';
+      });
+      neonCanvas.addEventListener('mouseleave', () => neonTip.classList.add('hidden'));
+
+      const candleCanvas = document.getElementById('candle-chart');
+      const candleTip = document.getElementById('candle-tooltip');
+      candleCanvas.addEventListener('mousemove', e => {
+        if (!candleChartPoints.length) return;
+        const rect = candleCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let closest = candleChartPoints[0], best = Infinity;
+        for (const pt of candleChartPoints) {
+          const d = Math.abs(pt.x - mx);
+          if (d < best) { best = d; closest = pt; }
+        }
+        const stock = getStock(state.selectedSymbol);
+        let html = `<div class="font-mono text-[11px] font-bold text-slate-700">${closest.date}</div>`;
+        if (closest.type === 'actual') {
+          html += `<div>종가: <strong>${displayPrice(closest.price, stock)}</strong></div>`;
+        } else {
+          html += `<div class="text-sky-700">AI 예측가: <strong>${displayPrice(closest.price, stock)}</strong></div>`;
+        }
+        candleTip.innerHTML = html;
+        candleTip.classList.remove('hidden');
+        candleTip.style.left = Math.min(rect.width - 160, Math.max(8, closest.x + 10)) + 'px';
+        candleTip.style.top = '10px';
+      });
+      candleCanvas.addEventListener('mouseleave', () => candleTip.classList.add('hidden'));
+    }
+
+    // =========================================================================
+    // 9. CSV UPLOAD, EXPORT & PYTHON CODE GENERATOR
+    // =========================================================================
+    function downloadCsv(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleCsvUpload(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '').trim();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 10) {
+          showToast('CSV에 최소 10거래일 이상의 Date,Close 데이터가 필요합니다.');
+          return;
+        }
+        const header = lines[0].toLowerCase().split(',').map(h => h.trim());
+        const dateCol = Math.max(0, header.findIndex(h => h.includes('date') || h.includes('날짜')));
+        let closeCol = header.findIndex(h => h.includes('close') || h.includes('종가'));
+        if (closeCol < 0) closeCol = 1;
+
+        const dates = [];
+        const closes = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim().replace(/"/g, ''));
+          const val = parseFloat(cols[closeCol]);
+          if (cols[dateCol] && !isNaN(val) && val > 0) {
+            dates.push(cols[dateCol].slice(0, 10));
+            closes.push(val);
+          }
+        }
+        if (closes.length < 8) {
+          showToast('유효한 가격 열을 찾지 못했습니다. (형식: Date,Close)');
+          return;
+        }
+        const baseName = file.name.replace(/\.csv$/i, '').toUpperCase().slice(0, 12);
+        const isKrw = closes[closes.length - 1] > 5000;
+        const customStock = {
+          symbol: baseName,
+          name: `${baseName} (CSV)`,
+          market: isKrw ? 'KR' : 'US',
+          exchange: 'CUSTOM',
+          currency: isKrw ? 'KRW' : 'USD',
+          sector: '반도체',
+          chain: '사용자 종목',
+          subRole: 'CSV 업로드 종목',
+          keywords: baseName.toLowerCase(),
+          per: null, divYield: 0,
+          high52: Math.max(...closes),
+          low52: Math.min(...closes),
+          sens: { aiDemand: 1.2, geopolitics: 1.0, macroRate: 0.9, fxFlow: 1.0 },
+          dates,
+          closes
+        };
+        const existingIdx = STOCKS.findIndex(s => s.symbol === customStock.symbol);
+        if (existingIdx >= 0) STOCKS[existingIdx] = customStock;
+        else STOCKS.unshift(customStock);
+
+        state.selectedSymbol = customStock.symbol;
+        state.marketFilter = customStock.market;
+        state.chainFilter = 'ALL';
+        renderAll();
+        showToast(`${customStock.name} (${closes.length}거래일) 종목이 추가되었습니다.`);
+      };
+      reader.readAsText(file);
+    }
+
+    const PYTHON_SCRIPT = `"""
+Semi & AI Trader — 국장(16) · 미장(21) 반도체·AI·램메모리 전 종목 일별·월별 AI 예측 시스템
+설치: pip install yfinance scikit-learn pandas numpy matplotlib
+"""
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.linear_model import Ridge
+
+KR_UNIVERSE = {
+    # 램·메모리
+    "000660.KS": ("SK하이닉스", "램·메모리", 1.35),
+    "005930.KS": ("삼성전자", "램·메모리", 1.05),
+    "067310.KQ": ("하나마이크론", "램·메모리", 1.15),
+    "080220.KQ": ("제주반도체", "램·메모리", 1.20),
+    # AI 업체
+    "035420.KS": ("NAVER", "AI 업체", 1.25),
+    "035720.KS": ("카카오", "AI 업체", 1.15),
+    "018260.KS": ("삼성SDS", "AI 업체", 1.30),
+    "304100.KQ": ("솔트룩스", "AI 업체", 1.45),
+    "328130.KQ": ("루닛", "AI 업체", 1.35),
+    # 반도체·소부장
+    "042700.KS": ("한미반도체", "반도체", 1.45),
+    "058470.KQ": ("리노공업", "반도체", 1.10),
+    "403870.KQ": ("HPSP", "반도체", 1.20),
+    "007660.KS": ("이수페타시스", "반도체", 1.40),
+    "036930.KQ": ("주성엔지니어링", "반도체", 1.25),
+    "240810.KQ": ("원익IPS", "반도체", 1.15),
+    "000990.KS": ("DB하이텍", "반도체", 0.75),
+}
+
+US_UNIVERSE = {
+    # AI 업체 (Google Gemini, OpenAI/GPT->MSFT, Anthropic/Claude->AMZN 등)
+    "GOOGL": ("Alphabet (Gemini)", "AI 업체", 1.35),
+    "MSFT":  ("Microsoft (OpenAI·GPT)", "AI 업체", 1.40),
+    "AMZN":  ("Amazon (Anthropic·Claude)", "AI 업체", 1.35),
+    "META":  ("Meta (Llama AI)", "AI 업체", 1.35),
+    "AAPL":  ("Apple", "AI 업체", 1.00),
+    "TSLA":  ("Tesla (FSD·xAI)", "AI 업체", 1.25),
+    "PLTR":  ("Palantir", "AI 업체", 1.50),
+    "ORCL":  ("Oracle", "AI 업체", 1.35),
+    # 램·메모리
+    "MU":    ("Micron", "램·메모리", 1.40),
+    "WDC":   ("Western Digital", "램·메모리", 1.30),
+    "STX":   ("Seagate", "램·메모리", 1.25),
+    # 반도체·파운드리·장비
+    "NVDA":  ("NVIDIA", "반도체", 1.50),
+    "AMD":   ("AMD", "반도체", 1.40),
+    "AVGO":  ("Broadcom", "반도체", 1.35),
+    "ARM":   ("Arm Holdings", "반도체", 1.40),
+    "QCOM":  ("Qualcomm", "반도체", 0.90),
+    "TSM":   ("TSMC", "반도체", 1.25),
+    "INTC":  ("Intel", "반도체", 0.70),
+    "ASML":  ("ASML", "반도체", 1.15),
+    "AMAT":  ("Applied Materials", "반도체", 1.20),
+    "LRCX":  ("Lam Research", "반도체", 1.25),
+}
+
+SOCIAL_VARS = {"ai_demand": 0.25, "geopolitics": -0.10, "macro_rate": 0.10, "fx_flow": 0.15}
+
+def build_features(closes, lookback=10):
+    X, y = [], []
+    rets = pd.Series(closes).pct_change().fillna(0).values
+    for i in range(lookback, len(closes) - 1):
+        w = rets[i - lookback:i]
+        ma5 = np.mean(closes[i - 5:i]) / closes[i] - 1
+        ma10 = np.mean(closes[i - lookback:i]) / closes[i] - 1
+        X.append(np.concatenate([w, [ma5, ma10, np.std(w)]]))
+        y.append(rets[i + 1])
+    return np.array(X), np.array(y)
+
+def predict_daily_and_monthly(ticker, days=20, months=6, ai_sens=1.0):
+    df = yf.download(ticker, period="1y", progress=False)
+    closes = df["Close"].dropna().values.flatten()
+    X, y = build_features(closes)
+    gb = GradientBoostingRegressor(n_estimators=120, max_depth=3, random_state=42).fit(X, y)
+    rg = Ridge(alpha=1.0).fit(X, y)
+
+    adj = (SOCIAL_VARS["ai_demand"] * ai_sens * 0.38 + SOCIAL_VARS["geopolitics"] * 0.24
+           + SOCIAL_VARS["macro_rate"] * 0.20 + SOCIAL_VARS["fx_flow"] * 0.18) * 0.008
+
+    sim = list(closes)
+    total_days = max(days, months * 21)
+    for _ in range(total_days):
+        rets = pd.Series(sim[-15:]).pct_change().fillna(0).values[-10:]
+        feat = np.concatenate([rets, [np.mean(sim[-5:]) / sim[-1] - 1, np.mean(sim[-10:]) / sim[-1] - 1, np.std(rets)]]).reshape(1, -1)
+        nxt = 0.5 * gb.predict(feat)[0] + 0.5 * rg.predict(feat)[0] + adj
+        sim.append(sim[-1] * (1 + np.clip(nxt, -0.04, 0.04)))
+
+    daily_preds = sim[len(closes):len(closes) + days]
+    monthly_preds = [sim[len(closes) + m * 21 - 1] for m in range(1, months + 1)]
+    return closes[-1], daily_preds, monthly_preds
+
+def run_market(title, universe):
+    print(f"\\n=== {title} ===")
+    print(f"{'티커':<10} {'종목명':<26} {'현재가':>12} {'20일후(일별)':>12} {'6개월후(월별)':>12}")
+    print("-" * 78)
+    for ticker, (name, sector, sens) in universe.items():
+        try:
+            cur, d_preds, m_preds = predict_daily_and_monthly(ticker, days=20, months=6, ai_sens=sens)
+            print(f"{ticker:<10} {name:<26} {cur:>12,.2f} {d_preds[-1]:>12,.2f} {m_preds[-1]:>12,.2f}")
+        except Exception as e:
+            print(f"{ticker:<10} {name:<26} 오류: {e}")
+
+if __name__ == "__main__":
+    run_market("국장 (KRX·코스닥 16종목)", KR_UNIVERSE)
+    run_market("미장 (NASDAQ·NYSE 21종목)", US_UNIVERSE)
+`;
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2600);
+    }
+
+    function syncVarInputs() {
+      ['aiDemand', 'geopolitics', 'macroRate', 'fxFlow'].forEach(k => {
+        const inp = document.getElementById('var-' + k);
+        const lbl = document.getElementById('val-' + k);
+        inp.value = String(state.vars[k]);
+        lbl.textContent = (state.vars[k] > 0 ? '+' : '') + state.vars[k];
+      });
+    }
+
+    function switchMarket(targetMarket) {
+      state.marketFilter = targetMarket;
+      const current = getStock(state.selectedSymbol);
+      if (targetMarket !== 'ALL' && current.market !== targetMarket) {
+        const defaultSym = targetMarket === 'KR' ? '000660' : 'NVDA';
+        state.selectedSymbol = defaultSym;
+      }
+      renderAll();
+    }
+
+    function bindEvents() {
+      // Top Market Board Switcher
+      document.querySelectorAll('.board-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMarket(btn.dataset.board));
+      });
+
+      // Mode Toggle
+      document.getElementById('mode-forecast').addEventListener('click', () => {
+        state.mode = 'forecast';
+        renderAll();
+      });
+      document.getElementById('mode-backtest').addEventListener('click', () => {
+        state.mode = 'backtest';
+        if (state.timeframe === 'monthly') {
+          state.timeframe = 'daily';
+          showToast('백테스트 검증은 일별 실거래 데이터 기준으로 전환되었습니다.');
+        }
+        renderAll();
+      });
+
+      // Daily / Monthly Timeframe Toggle
+      document.getElementById('tf-daily').addEventListener('click', () => {
+        state.timeframe = 'daily';
+        state.scheduleTab = 'daily';
+        renderAll();
+      });
+      document.getElementById('tf-monthly').addEventListener('click', () => {
+        state.timeframe = 'monthly';
+        state.mode = 'forecast';
+        state.scheduleTab = 'monthly';
+        renderAll();
+      });
+
+      document.getElementById('btn-tv-preset').addEventListener('click', () => {
+        state.marketFilter = 'KR';
+        state.selectedSymbol = '000660';
+        state.timeframe = 'daily';
+        state.scheduleTab = 'daily';
+        state.mode = 'backtest';
+        state.horizon = 12;
+        state.cutoffIdx = 0;
+        state.model = 'ensemble';
+        state.vars = { aiDemand: -35, geopolitics: -25, macroRate: -15, fxFlow: -20 };
+        document.getElementById('model-select').value = 'ensemble';
+        syncVarInputs();
+        renderAll();
+        showToast('방송 사례(SK하이닉스 9/18 → 10/12)로 설정되었습니다.');
+      });
+
+      document.getElementById('model-select').addEventListener('change', e => {
+        state.model = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll('.horizon-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.horizon = parseInt(btn.dataset.horizon, 10);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.mhorizon-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.monthHorizon = parseInt(btn.dataset.mhorizon, 10);
+          renderAll();
+        });
+      });
+
+      document.getElementById('cutoff-slider').addEventListener('input', e => {
+        state.cutoffIdx = parseInt(e.target.value, 10);
+        renderAll();
+      });
+
+      document.getElementById('btn-krw-toggle').addEventListener('click', () => {
+        state.usdInKrw = !state.usdInKrw;
+        renderAll();
+      });
+
+      document.getElementById('btn-chart-candle').addEventListener('click', () => {
+        state.chartType = 'candle';
+        renderAll();
+      });
+      document.getElementById('btn-chart-line').addEventListener('click', () => {
+        state.chartType = 'line';
+        renderAll();
+      });
+
+      document.getElementById('compare-select').addEventListener('change', e => {
+        state.compareSymbol = e.target.value;
+        renderAll();
+      });
+
+      // Schedule Table Tabs & CSV Export
+      document.getElementById('sched-tab-daily').addEventListener('click', () => {
+        state.scheduleTab = 'daily';
+        renderScheduleTable(getStock(state.selectedSymbol));
+      });
+      document.getElementById('sched-tab-monthly').addEventListener('click', () => {
+        state.scheduleTab = 'monthly';
+        renderScheduleTable(getStock(state.selectedSymbol));
+      });
+      document.getElementById('btn-export-schedule-csv').addEventListener('click', () => {
+        const stock = getStock(state.selectedSymbol);
+        const isD = state.scheduleTab === 'daily';
+        const schedRes = isD
+          ? computeForecast(stock, 'forecast', Math.max(state.horizon, 20), state.cutoffIdx, state.model, state.vars, 'daily', 12)
+          : computeForecast(stock, 'forecast', 12, state.cutoffIdx, state.model, state.vars, 'monthly', 12);
+        const rows = [['종목명', '티커', '구분', '예측일자/월', 'AI예측가', '기준가대비(%)', '하단(-1σ)', '상단(+1σ)']];
+        schedRes.predDates.forEach((dt, idx) => {
+          const p = schedRes.predPrices[idx];
+          const pct = ((p - schedRes.basePrice) / schedRes.basePrice) * 100;
+          rows.push([
+            stock.name, stock.symbol,
+            isD ? `+${idx + 1}거래일` : `+${idx + 1}개월`,
+            dt,
+            p.toFixed(2),
+            pct.toFixed(2) + '%',
+            schedRes.lowerBand[idx].toFixed(2),
+            schedRes.upperBand[idx].toFixed(2)
+          ]);
+        });
+        downloadCsv(`${stock.symbol}_${isD ? 'daily' : 'monthly'}_forecast.csv`, rows);
+        showToast(`${stock.name} ${isD ? '일별' : '월별'} 예측표 CSV를 저장했습니다.`);
+      });
+
+      document.getElementById('btn-export-all-csv').addEventListener('click', () => {
+        const filtered = getFilteredResults(latestResults);
+        const periodLabel = state.timeframe === 'monthly' ? `${state.monthHorizon}개월` : `${state.horizon}거래일`;
+        const rows = [['시장', '섹터', '종목명', '티커', '기준가', `AI예측가(${periodLabel})`, '예상등락률(%)', '정확도(%)']];
+        filtered.forEach(({ stock, res }) => {
+          rows.push([
+            stock.market === 'KR' ? '국장' : '미장',
+            stock.sector,
+            stock.name,
+            stock.symbol,
+            res.basePrice.toFixed(2),
+            res.finalPred.toFixed(2),
+            res.predChangePct.toFixed(2) + '%',
+            res.quickAcc.toFixed(1) + '%'
+          ]);
+        });
+        downloadCsv(`semi_ai_trader_${state.marketFilter}_${periodLabel}.csv`, rows);
+        showToast(`${filtered.length}개 종목 예측 목록 CSV를 저장했습니다.`);
+      });
+
+      // Social Variable Sliders
+      ['aiDemand', 'geopolitics', 'macroRate', 'fxFlow'].forEach(k => {
+        document.getElementById('var-' + k).addEventListener('input', e => {
+          state.vars[k] = parseInt(e.target.value, 10);
+          syncVarInputs();
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-reset-vars').addEventListener('click', () => {
+        state.vars = { ...PRESETS.neutral };
+        syncVarInputs();
+        renderAll();
+        showToast('사회적·산업 변수가 중립(0)으로 초기화되었습니다.');
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.vars = { ...p };
+          syncVarInputs();
+          renderAll();
+          showToast(`시나리오 적용: ${btn.textContent}`);
+        });
+      });
+
+      // Screener Filters & Selection
+      document.querySelectorAll('.market-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchMarket(btn.dataset.market));
+      });
+      document.querySelectorAll('.chain-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chainFilter = btn.dataset.chain;
+          renderAll();
+        });
+      });
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+      document.getElementById('sort-select').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('stock-list').addEventListener('click', e => {
+        const row = e.target.closest('[data-select-symbol]');
+        if (!row) return;
+        state.selectedSymbol = row.dataset.selectSymbol;
+        renderAll();
+      });
+
+      // CSV Upload
+      document.getElementById('csv-file-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleCsvUpload(file);
+        e.target.value = '';
+      });
+
+      // Python Modal
+      document.getElementById('python-code-block').textContent = PYTHON_SCRIPT;
+      const modal = document.getElementById('python-modal');
+      document.getElementById('btn-open-python').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-close-python').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      modal.addEventListener('click', e => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('btn-copy-python').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PYTHON_SCRIPT).then(() => showToast('Python 코드가 클립보드에 복사되었습니다.')).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      function fallbackCopy() {
+        const ta = document.createElement('textarea');
+        ta.value = PYTHON_SCRIPT;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Python 코드가 복사되었습니다.'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('btn-download-python').addEventListener('click', () => {
+        const blob = new Blob([PYTHON_SCRIPT], { type: 'text/x-python;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'semi_ai_trader.py';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('semi_ai_trader.py 다운로드가 시작되었습니다.');
+      });
+
+      window.addEventListener('resize', () => {
+        clearTimeout(window.__resizeTimer);
+        window.__resizeTimer = setTimeout(renderAll, 80);
+      });
+    }
+
+    async function loadLiveMarketData() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload && Array.isArray(payload.stocks) && payload.stocks.length > 0) {
+          if (typeof payload.usdKrw === 'number' && payload.usdKrw > 500) {
+            USD_KRW = payload.usdKrw;
+          }
+          STOCKS.length = 0;
+          payload.stocks.forEach(s => STOCKS.push(s));
+          const badge = document.getElementById('live-updated-badge');
+          if (badge && payload.updatedAt) {
+            badge.textContent = '자동갱신: ' + payload.updatedAt;
+          }
+          renderAll();
+        }
+      } catch (_) {
+        // Fallback silently to embedded initial dataset
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      syncVarInputs();
+      bindEvents();
+      attachCanvasTooltips();
+      renderAll();
+      loadLiveMarketData();
+    });
+  </script>
+</body>
+</html>
