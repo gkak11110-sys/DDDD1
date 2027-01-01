@@ -1,0 +1,242 @@
+{
+  "updated_at_kst": "2027-01-01 20:59 KST",
+  "analyzed_count": 71,
+  "overall": {
+    "score": 81,
+    "level": "위험",
+    "color": "#ef4444",
+    "summary": "현재 가장 큰 위험 요인은 '관세·규제' 부문(위험도 100점)입니다. 단기 변동성에 유의하세요."
+  },
+  "categories": {
+    "macro": {
+      "name": "거시·금리",
+      "score": 78
+    },
+    "policy": {
+      "name": "관세·규제",
+      "score": 100
+    },
+    "semi": {
+      "name": "반도체·실적",
+      "score": 0
+    }
+  },
+  "ticker_alerts": {
+    "삼성전자": {
+      "status": "중립",
+      "score": 0,
+      "count": 1,
+      "headline": "삼성전자는 하루 1조씩 버는데…내 지갑만 얇아진 이유 [박종관의 정책관통] - 한국경제"
+    },
+    "SK하이닉스": {
+      "status": "중립",
+      "score": 0,
+      "count": 11,
+      "headline": "SK하이닉스 용인 반도체클러스터, 공업용수 공급 본격화…10월 HBM 수출 전망 - 폴리타임즈"
+    },
+    "NVIDIA": {
+      "status": "주의",
+      "score": 12,
+      "count": 5,
+      "headline": "Forget Google: Broadcom Is the Real Winner if Google’s TPUs Match Nvidia’s Chip Volumes in 2027"
+    },
+    "TSMC": {
+      "status": "중립",
+      "score": 0,
+      "count": 1,
+      "headline": "China’s Yttrium Could “Grind Much of the Semiconductor Supply Chain Down to a Halt.” Lam Research and TSMC Are Exposed"
+    },
+    "ASML": {
+      "status": "중립",
+      "score": 0,
+      "count": 9,
+      "headline": "Prediction: Here's What ASML Stock Will Be Worth in 5 Years, Now That Its 2030 Sales Forecast Is Within Reach"
+    },
+    "AMD": {
+      "status": "중립",
+      "score": -10,
+      "count": 5,
+      "headline": "Intel Stock Is Up About 50% in 2026, and AMD's Has More Than Doubled. My Choice Between Them for 2027 Comes Down to Price."
+    },
+    "마이크론": {
+      "status": "중립",
+      "score": 0,
+      "count": 8,
+      "headline": "Micron vs. Sandisk: Which Stock Could Win Big as the AI Memory Boom Faces a Major Test in 2027?"
+    },
+    "브로드컴": {
+      "status": "중립",
+      "score": 0,
+      "count": 7,
+      "headline": "Forget Google: Broadcom Is the Real Winner if Google’s TPUs Match Nvidia’s Chip Volumes in 2027"
+    },
+    "인텔": {
+      "status": "중립",
+      "score": 0,
+      "count": 7,
+      "headline": "Intel Stock Is Up About 50% in 2026, and AMD's Has More Than Doubled. My Choice Between Them for 2027 Comes Down to Price."
+    }
+  },
+  "top_risks": [
+    {
+      "title_ko": "\"전쟁·금리 변수에 증시 출렁…긴축 종료 시 코스피 8000 가능\" - 뉴시스",
+      "title_orig": "",
+      "source": "뉴시스",
+      "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9rbExSSWdTbXlPSy1rYWlPTDdfd1hqZFYyZEhnZklzSnVJV1Y4dGdBUFNpOEt0LWRfVGxtM3pIT2kzcjYxdUVHX3hzX0luTGUyZW9tX2QzZnctbjRTT1Q4TNIBeEFVX3lxTE9SSm5aNnpzbGhJckhKNDNmOTBtV2p3d2lRcHdTcHFxeDlBclN4R1RiVGVVODFIN0k3Q215T05hSVRHTFhPaHNkeG1rdm9majNORVpKVHhvRk95dTNNMEVGRy1FbmF0N2NWdDJEdmVoem5RT3hycmU1Nw?oc=5",
+      "published_kst": "01/01 00:00",
+      "risk_score": 32,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "中 관영매체, 일제히 美 수출 규제 비판...“자립할 것” - 서울경제",
+      "title_orig": "",
+      "source": "서울경제",
+      "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QY21JLWJMdjNQUmRVNW55cEkyRDlhWTRNZ1gzejNpZno5aGVWYmFmNm1UcU5HWWhZaUpaSzc2cmY4VUdnOHpsZVI0TEttZ04zS0HSAVNBVV95cUxQT1VKanpwQjl1dUJyWHhYbXNzajItbTdkRlJ1VmlRbVlVc2NlMUU3dUNxdjQ3ZlVoSlZJdlJTelV2NzhmejlJRkdGOG9GZFNCbmw3VQ?oc=5",
+      "published_kst": "01/01 07:00",
+      "risk_score": 20,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "뉴욕증시 하락 마감...유가 급등·금리 인상 우려 - 더페어",
+      "title_orig": "",
+      "source": "더페어",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1ybXV2dnlKc2RZNlVnMEFuNl9UTGZjbGExYWhVdnc5TmRwMndrNVo3aUdBY3ZxSXRSeW1rMkxzd2c0N25vME9CVVNCa2VleXN5RGtiTU5ZZnd0UDlUT3VCQlRuVnZzZVJwMkx4eEhMQnLSAXRBVV95cUxQNTNPUXMzMmhGUE93engtNjZ6bWN4UUdGRFlJVENNYlMwVXB6WGZ4aWpkMFJyV1Q5VE1VQmEwNnExeGNPRDk3Nk8zbmItMkEzdGh5YUFIVUp2Y3FGQzN1VG5CeUJ0UkRjd29pQ3ZFN0JUaXUzNA?oc=5",
+      "published_kst": "01/01 06:25",
+      "risk_score": 20,
+      "category": "거시·금리",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "Semiconductor Association responds to passage of U.S. export control legislation - ET Datacenters",
+      "title_orig": "Semiconductor Association responds to passage of U.S. export control legislation - ET Datacenters",
+      "source": "ET Datacenters",
+      "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQeUJieW9VamstNEJUb29QaUFPQlpOZ3FKYnNrdUlSaWlkck9wUGtXUWxKVlhwY2VGSmdoeVpFQkpQTnRFNUhoNFk1Qmk3azYwWFlqbHlSVUtoU0RqQ0JVVHlJZkFXTURxWkxfOXJ2Q0JtSHFHdXpleUZtUGpTSjVwZDFVemltT0ZNbTRZZ1A0YmxHcThVZ0huTkl3MHhqYnhacHRjM3lFVTZZMVpyLXpEZng1U1BhM1NBUm1iOGxhX0VxRjNfMUc0NGdlclg2RVRlZ0tuTVlrRjF0OUJmRGhILW5ocUlLWFN4bW5nMDJ5b1djVzdoU2MzNlhzQlR0QdIBgwJBVV95cUxPdk0zTHoxOFB3NEljSnpxNmtuWWtxM0tYRk5KV3BySkxDY3JWbmd2SFFIRjJOOWM1NjRzWEFDVnpFbFZWV3ZqTWRreVBMTXNtUE5wcnBEUVV3TC03OHAtV3I1bmswWjZBUE5RYUljQ2ZPUnl1LWF1a005T3BkcEJpWnROM2hBbG1nRWhBd0VpeEFlWlhXTXdfZnUxSEp2d3gweWlWVlR4V0Q3U3NRZ2Q3RmgtWDNVelZGRWVsM2wwZlZkTGVxeHRYc20tVDgtbkhtT2g0c21Tb194T1FrUFRfVzBhYjBEY2pWM1VQVFFWWFVmbGMtWkphWXpHWXE1N0JIdmhN?oc=5",
+      "published_kst": "12/31 18:21",
+      "risk_score": 20,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "Sweeping U.S. Export Control Legislation Expected to Become Law - HKTDC Research",
+      "title_orig": "Sweeping U.S. Export Control Legislation Expected to Become Law - HKTDC Research",
+      "source": "HKTDC Research",
+      "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9ybFhFNm03ZXRTeGhqTkxWcjFEYkVCUXhkS3dxN05yOWdCazZ2SlR2QXNFdEFrdG9PQUN2Z2ZWTlZCQUpuUFphTUdXNmt1Q0thSFFPa1FBd1pqR015U1d6LWJB?oc=5",
+      "published_kst": "12/31 12:47",
+      "risk_score": 20,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "中, 미국의 AI 반도체 수출 규제에 단계적 보복 검토…美·中 무역갈등 재점화 가능성 - 더구루",
+      "title_orig": "",
+      "source": "더구루",
+      "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE81LUNiWUtuNTRKVm92ajFDck5ESHNWT09XSWZkd21yMXJJODhsR19rMnRqMndmbW0wV1dLMzlzMUJfOEtDSGVZSWdvT3VONEhMZkpaYW1XWU9XU21HV19EM3lvWQ?oc=5",
+      "published_kst": "12/31 10:24",
+      "risk_score": 20,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "Latest News In AI Chips - Geopolitical Factors Impact AI Chip Stocks",
+      "title_orig": "Latest News In AI Chips - Geopolitical Factors Impact AI Chip Stocks",
+      "source": "Simply Wall St.",
+      "link": "https://finance.yahoo.com/technology/ai/articles/latest-news-ai-chips-geopolitical-113718696.html",
+      "published_kst": "01/01 20:37",
+      "risk_score": 14,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "Stock Market Today, Dec. 31: Nvidia Ends 2026 Down Amid AI Chip Probe Fallout",
+      "title_orig": "Stock Market Today, Dec. 31: Nvidia Ends 2026 Down Amid AI Chip Probe Fallout",
+      "source": "Motley Fool",
+      "link": "https://www.fool.com/coverage/stock-market-today/2026/12/31/stock-market-today-dec-31-nvidia-ends-2026-down-amid-ai-chip-probe-fallout/",
+      "published_kst": "01/01 07:39",
+      "risk_score": 12,
+      "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": [
+        "NVIDIA"
+      ]
+    },
+    {
+      "title_ko": "미국증시 선물 하락, 이란 재공습 우려에 국제유가 6% 급등…새해 금리 인상 부담 - 톱스타뉴스",
+      "title_orig": "",
+      "source": "톱스타뉴스",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5Pc3dFZk16bTd6MGNMTkJKekdnMkl2NXF3YVV3QWZad0U4ZGFhRDZpcEFPQ3AwQzkzMzhvNzBWSnA1UGdHSWVpYWV1bElfZjQ5RnMzR0IxTDNjZzdjY05KVUVYYlpvTzh6ei1XSUtQVkI4UQ?oc=5",
+      "published_kst": "12/31 20:48",
+      "risk_score": 8,
+      "category": "거시·금리",
+      "sentiment": "neutral",
+      "tickers": []
+    },
+    {
+      "title_ko": "뉴욕증시 선물 하락...국제유가 5% 급등·연준 긴축 우려 - 더페어",
+      "title_orig": "",
+      "source": "더페어",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBRMDFmQy10SDRZNXhCSXhxQ2EwZnZJU09QRW5BLVJ1Umw2TWdrOUhzTUZGRkJRaWxOZG13dGF0Nzh0SUFGRXBpRmdoZ21CT3MwLVBEZTRHTXRxZU1tUi1ZY0JabDVtYXZySk05RFdUMGrSAXRBVV95cUxPR2FkRGZqbjJFS3Rhc3lDaU5JNUVoREpzNl9teENTaHdDNUE2WGgwamozeGRILVF4LUpNSEdud3RlTzZsRmhpTFBrc2dVUHhIRXR6VDFlZkdpVHVrR2t5VkpUVFBaVDd3bEoyQmxxWWhsSXNxOQ?oc=5",
+      "published_kst": "12/31 20:13",
+      "risk_score": 2,
+      "category": "거시·금리",
+      "sentiment": "neutral",
+      "tickers": []
+    }
+  ],
+  "top_positives": [
+    {
+      "title_ko": "톰 리 \"연준, 내년 비둘기파 전환 가능성…美 증시 두 자릿수 상승 전망\" - 블루밍비트",
+      "title_orig": "",
+      "source": "블루밍비트",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4xb2lzb2dIMjNBMHFCMjdRNHpCNjRkT21lZ0xjY2pXdkNST0lCcklNMDNWcExsV19yYzBjajJ4TWZVUmtGQWV2VGcxeW9ZSjdJ?oc=5",
+      "published_kst": "12/31 06:39",
+      "risk_score": -10,
+      "category": "거시·금리",
+      "sentiment": "positive",
+      "tickers": []
+    },
+    {
+      "title_ko": "Is Advanced Micro Devices (AMD) Undervalued After AI Demand Surged?",
+      "title_orig": "Is Advanced Micro Devices (AMD) Undervalued After AI Demand Surged?",
+      "source": "Simply Wall St.",
+      "link": "https://finance.yahoo.com/markets/stocks/articles/advanced-micro-devices-amd-undervalued-210747090.html",
+      "published_kst": "01/01 06:07",
+      "risk_score": -10,
+      "category": "반도체·실적",
+      "sentiment": "positive",
+      "tickers": [
+        "AMD"
+      ]
+    },
+    {
+      "title_ko": "[금리·물가 예측] 연준 6월 인상 확률 46%…의사록에 하루 16%p 급등 - 코인리더스",
+      "title_orig": "",
+      "source": "코인리더스",
+      "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE42UmViSUx3S3FMMlZYbndxT3h1OHRaVjBMM0lvd1lQOTlwSDJRSDRTTmFPWmlKcU9Vc1NEcDdnOFkzY3M4Z2lWcE13?oc=5",
+      "published_kst": "01/01 08:04",
+      "risk_score": -10,
+      "category": "반도체·실적",
+      "sentiment": "positive",
+      "tickers": []
+    },
+    {
+      "title_ko": "12월 반도체 수출 사상 첫 700억 달러 돌파 - 부산일보",
+      "title_orig": "",
+      "source": "부산일보",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5saDZKOF9pb1dkWndQMlNYWTNKNnVXc0x2bXI3TFFQT1F0UXZkSlhhS0xrRWFDTUp4TURiOEZQMlhqTURwVEphYm9pa01UbFR0U0tBaDR1czk3ZGFBWlU2MFFmdFVLaTlTblZEVE40UGozMGdf?oc=5",
+      "published_kst": "01/01 15:06",
+      "risk_score": -8,
+      "category": "반도체·실적",
+      "sentiment": "neutral",
+      "tickers": []
+    }
+  ]
+}
