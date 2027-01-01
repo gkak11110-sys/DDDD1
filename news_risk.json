@@ -1,8 +1,8 @@
 {
-  "updated_at_kst": "2027-01-01 20:59 KST",
-  "analyzed_count": 71,
+  "updated_at_kst": "2027-01-01 23:00 KST",
+  "analyzed_count": 73,
   "overall": {
-    "score": 81,
+    "score": 92,
     "level": "위험",
     "color": "#ef4444",
     "summary": "현재 가장 큰 위험 요인은 '관세·규제' 부문(위험도 100점)입니다. 단기 변동성에 유의하세요."
@@ -18,7 +18,7 @@
     },
     "semi": {
       "name": "반도체·실적",
-      "score": 0
+      "score": 8
     }
   },
   "ticker_alerts": {
@@ -32,13 +32,13 @@
       "status": "중립",
       "score": 0,
       "count": 11,
-      "headline": "SK하이닉스 용인 반도체클러스터, 공업용수 공급 본격화…10월 HBM 수출 전망 - 폴리타임즈"
+      "headline": "“Four Successive Generations” of DRAM Leadership, Says Micron’s CEO. So Why Does SK Hynix Still Lead HBM?"
     },
     "NVIDIA": {
       "status": "주의",
       "score": 12,
-      "count": 5,
-      "headline": "Forget Google: Broadcom Is the Real Winner if Google’s TPUs Match Nvidia’s Chip Volumes in 2027"
+      "count": 9,
+      "headline": "Nvidia Or Anthropic? Being Right Can Still Cost You"
     },
     "TSMC": {
       "status": "중립",
@@ -49,31 +49,31 @@
     "ASML": {
       "status": "중립",
       "score": 0,
-      "count": 9,
+      "count": 8,
       "headline": "Prediction: Here's What ASML Stock Will Be Worth in 5 Years, Now That Its 2030 Sales Forecast Is Within Reach"
     },
     "AMD": {
       "status": "중립",
-      "score": -10,
+      "score": 0,
       "count": 5,
-      "headline": "Intel Stock Is Up About 50% in 2026, and AMD's Has More Than Doubled. My Choice Between Them for 2027 Comes Down to Price."
+      "headline": "AMD Is Now Bigger Than Micron, Which Earns 17 Times as Much"
     },
     "마이크론": {
       "status": "중립",
       "score": 0,
-      "count": 8,
-      "headline": "Micron vs. Sandisk: Which Stock Could Win Big as the AI Memory Boom Faces a Major Test in 2027?"
+      "count": 7,
+      "headline": "$100,000 In Micron Became $811,000. Hold A Third Year?"
     },
     "브로드컴": {
       "status": "중립",
       "score": 0,
-      "count": 7,
+      "count": 5,
       "headline": "Forget Google: Broadcom Is the Real Winner if Google’s TPUs Match Nvidia’s Chip Volumes in 2027"
     },
     "인텔": {
       "status": "중립",
       "score": 0,
-      "count": 7,
+      "count": 6,
       "headline": "Intel Stock Is Up About 50% in 2026, and AMD's Has More Than Doubled. My Choice Between Them for 2027 Comes Down to Price."
     }
   },
@@ -86,6 +86,17 @@
       "published_kst": "01/01 00:00",
       "risk_score": 32,
       "category": "관세·규제",
+      "sentiment": "risk",
+      "tickers": []
+    },
+    {
+      "title_ko": "Worried About a 2027 Crash? This Medtech Giant Has Raised Its Dividend for 49 Straight Years.",
+      "title_orig": "Worried About a 2027 Crash? This Medtech Giant Has Raised Its Dividend for 49 Straight Years.",
+      "source": "Motley Fool",
+      "link": "https://www.fool.com/investing/2027/01/01/worried-about-a-2027-crash-this-medtech-giant-has-raised-its-dividend-for-49-straight-years/",
+      "published_kst": "01/01 22:20",
+      "risk_score": 20,
+      "category": "반도체·실적",
       "sentiment": "risk",
       "tickers": []
     },
@@ -202,19 +213,6 @@
       "category": "거시·금리",
       "sentiment": "positive",
       "tickers": []
-    },
-    {
-      "title_ko": "Is Advanced Micro Devices (AMD) Undervalued After AI Demand Surged?",
-      "title_orig": "Is Advanced Micro Devices (AMD) Undervalued After AI Demand Surged?",
-      "source": "Simply Wall St.",
-      "link": "https://finance.yahoo.com/markets/stocks/articles/advanced-micro-devices-amd-undervalued-210747090.html",
-      "published_kst": "01/01 06:07",
-      "risk_score": -10,
-      "category": "반도체·실적",
-      "sentiment": "positive",
-      "tickers": [
-        "AMD"
-      ]
     },
     {
       "title_ko": "[금리·물가 예측] 연준 6월 인상 확률 46%…의사록에 하루 16%p 급등 - 코인리더스",
